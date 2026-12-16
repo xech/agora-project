@@ -206,7 +206,7 @@ ready(function(){
 			<div class="connectForm">
 				<!--INSCRIPTION D'USER-->
 				<?php if(!empty($isUserInscription)){ ?>
-					<button onclick="lightboxOpen('?action=userInscription')" <?= Txt::tooltip("userInscriptionTooltip") ?> ><img src="app/img/subscribe.svg"><?= Txt::trad("userInscription") ?></button>
+					<button onclick="lightboxOpen('index.php?action=userInscription')" <?= Txt::tooltip("userInscriptionTooltip") ?> ><img src="app/img/subscribe.svg"><?= Txt::trad("userInscription") ?></button>
 				<?php } ?>
 				<!--SWITCH D'ESPACE-->
 				<?php if(Req::connectSpaceSwitch()){ ?>

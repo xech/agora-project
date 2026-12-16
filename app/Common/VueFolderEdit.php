@@ -42,7 +42,7 @@ function formControl(){
 
 
 <form action="index.php" method="post" id="mainForm" enctype="multipart/form-data">
-	<!--TITRE MOBILE-->
+	<!--TITRE DE LIGHTBOX-->
 	<?= $curObj->lightboxTitle("addFolder") ?>
 
 	<!--NOM & DESCRIPTION-->

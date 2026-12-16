@@ -120,11 +120,12 @@ class CtrlForum extends Ctrl
 		////	Valide le formulaire
 		if(Tool::formControl()){
 			//Enregistre & recharge l'objet
+			$isNew=$curObj->isNew();//Nouvel objet : avant editRecord() et le nouvel _id
 			$curObj=$curObj->editRecord("title=".Db::param("title").", description=".Db::param("description").", _idMessageParent=".Db::param("_idMessageParent"));
 			//MAJ "dateLastMessage" & "usersConsultLastMessage" du sujet conteneur
 			Db::query("UPDATE ap_forumSubject SET dateLastMessage=".Db::dateNow().", usersConsultLastMessage=".Db::formatTab2txt([Ctrl::$curUser->_id])." WHERE `_id`=".$curObj->_idContainer);
 			//Notif "auto" si c'est un nouveau message (cf. "Me notifier par mail")
-			if($curObj->isNewRecord()==false)	{$notifUserIds=null;}
+			if($isNew==false)	{$notifUserIds=null;}
 			else{
 				$notifUserIds=array_diff(Txt::txt2tab($curObj->containerObj()->usersNotifyLastMessage), [Ctrl::$curUser->_id]);	//Users ayant demandé une notif (enlève l'auteur courant)
 				$notifUserIds=array_intersect($notifUserIds, $curObj->containerObj()->affectedUserIds());						//Enlève les users qui ne sont plus affectés au sujet

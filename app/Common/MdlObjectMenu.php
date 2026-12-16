@@ -27,7 +27,7 @@ trait MdlObjectMenu
 	/********************************************************************************************************
 	 * DIV PRINCIPAL DE L'OBJET (.objContainer)  +  MENU CONTEXTUEL
 	 ********************************************************************************************************/
-	public function objContainer($classes=null, $menuOptions=null)
+	public function divContainer($classes=null, $menuOptions=null)
 	{
 		////	Attributs de base du Div : typeId de l'objet et uniqId du container
 		$attributes='data-typeid="'.$this->typeId.'" data-uniqId="'.$this->uniqId().'"';
@@ -209,7 +209,7 @@ trait MdlObjectMenu
 	 ********************************************************************************************************/
 	public function lightboxTitle($keyTrad)
 	{
-		echo '<div class="lightboxTitle">'.($this->isNew() ? Txt::trad($keyTrad) : $this->getLabel()).'</div>';
+		echo '<div class="lightboxTitle">'.($this->isNew() ? Txt::trad($keyTrad) : $this->getLabel(100)).'</div>';
 	}
 
 	/********************************************************************************************************

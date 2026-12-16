@@ -103,7 +103,7 @@
 		<!--MOBILE > MENU CONTEXT-->
 		<div id="menuMobileBg"></div>
 		<div id="menuMobileMain">
-			<div id="menuMobileClose"><img src="app/img/close.svg"></div>
+			<div id="menuMobileClose"></div>
 			<div id="menuMobileHeader"></div>
 			<div id="menuMobileContent"></div>
 		</div>

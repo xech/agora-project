@@ -111,34 +111,29 @@
 	.vWeekHeaderScrollbarShadow						{width:10px;}																	/*scrollbar "fantome" des agendas*/
 	@supports (-moz-appearance:none){  .vWeekHeaderScrollbarShadow  {width:0px;}  }													/*Firefox : scrollbar toujours réduite à 4px!*/
 	.vWeekHeader, .vWeekHeaderAllday, .vWeekTable	{width:100%; max-width:100%; border-collapse:collapse; table-layout:fixed;}		/*fusionne les border + table-layout pour fixer un width equivalent (sauf .vWeekHourLabel)*/
-	.vWeekDayLabel 									{height:32px; line-height:32px; text-align:center; text-transform:capitalize;}
-	.vWeekDayLabel .circleNb						{width:30px; height:30px; line-height:30px; font-size:1.1rem;}	/*surcharge*/
-	.vWeekDayLabel .vPublicHoliday					{margin-left:10px;}												/*Icone du jour férié*/
-	.vWeekDayLabel:not(:hover) .vWeekDayAddEvt		{visibility:hidden;}											/*Icone pour ajouter un evt sur le jour*/
-	.vWeekHeaderAllday								{display:none;}													/*masque par défaut*/
+	.vWeekDayLabel 									{height:32px; line-height:32px; text-align:center; text-transform:capitalize;}	/*Label des jours de semaine*/
+	.vWeekDayLabel .circleNb						{width:30px; height:30px; line-height:30px; font-size:1.1rem;}					/*surcharge*/
+	.vWeekDayLabel .vPublicHolidayIcon				{margin-left:10px;}																/*Icone du jour férié*/
+	.vWeekDayLabel:not(:hover) .vWeekDayAddEvt		{visibility:hidden;}															/*Icone pour ajouter un evt sur le jour*/
+	.vWeekHeaderAllday								{display:none;}																	/*masque par défaut*/
 	.vWeekHeaderAlldayCell							{vertical-align:top;}
 	.vWeekHourLabel									{width:40px; vertical-align:top; text-align:center; opacity:0.8; font-size:0.85rem;}/*Libellé des heures : 1ere colonne du tableau*/
-	.vWeekCell										{padding:0px; border-left:var(--border_table); }	/*Cellules du tableau : créneaux de 15mn*/
-	.vWeekTable tr:nth-child(4n+1) .vWeekCell 		{border-top:var(--border_table);}					/*borter-top toutes les 4 lignes (1er 1/4 d'heure)*/
-	.vWeekCellRedLine								{border-top:solid 1px #f00;}					  /*Heure courante : border-top rouge*/
-	.vLineNotTimeSlot								{background:var(--bg_fieldset);} 					/*Heures en dehors du TimeSlot*/
-	.vWeekScroller .vEvtBlock						{position:absolute;}								/*Tester un evt de 15mn*/
-	.vWeekScroller .vEvtLabel						{font-size:0.9rem;}									/*Evts labels*/
-	.vEvtBlockSuperposed							{box-shadow:0px 0px 3px black;}						/*Evts superposés*/
-	.vEvtLabelHM									{margin-top:2px;}									/*Label de l'heure*/
-	.vEvtLabelHMdragged								{font-size:1.2rem; font-weight:bold;}				/*Label durant un drag & drop*/
+	.vWeekCell										{padding:0px; border-left:var(--border_table); }								/*Cellules du tableau : créneaux de 15mn*/
+	.vWeekTable tr:nth-child(4n+1) .vWeekCell 		{border-top:var(--border_table);}												/*borter-top toutes les 4 lignes (1er 1/4 d'heure)*/
+	.vWeekCellRedLine								{border-top:solid 1px #f00;}													/*Heure courante : border-top rouge*/
+	.vLineNotTimeSlot								{background:var(--bg_fieldset);} 												/*Heures en dehors du TimeSlot*/
+	.vEvtLabelHM									{margin-top:2px;}																/*Label de l'heure*/
+	.vEvtLabelHMdragged								{font-size:1.2rem; font-weight:bold;}											/*Label durant un drag & drop*/
 	.vMobileAddEvt									{display:none;}
 
 	/*****    RESPONSIVE LARGE*/
 	@media screen and (max-width:1199px){
 		.vWeekTable							{max-width:99%;}
-		.vWeekHourLabel, .vEvtLabel			{font-size:0.8rem;}
+		.vWeekHourLabel, .vEvtLabel			{font-size:0.8rem!important;}
 		.vWeekHourLabel						{width:25px;}
 		.vEvtLabelHMdragged					{font-size:1rem;}
 		.vWeekCell:active .vMobileAddEvt	{display:block; position:absolute}/*affiche si on selectionne la ligne*/
 		.vWeekHourLabel00					{display:none;}
-		.vEvtBlock 							{touch-action:none;}/*Pas de scroll durant le drag & drop d'evt*/
-		.vEvtBlock:not(:hover) .vEvtLabelHM	{display:none;}
 	}
 	</style>
 <?php } ?>
@@ -163,7 +158,7 @@
 				<td class="vWeekDayLabel" <?= $dayAddEvtLink ?> <?= Txt::tooltip($dayTooltip) ?>>
 					<?= Txt::timeLabel($tmpDay["dayTimeBegin"],'ccc') ?>
 					<span class="<?= $tmpDay["isToday"]==true?'circleNb':null ?>"><?= $tmpDay["dayOfMonth"] ?></span>
-					<?php if(!empty($tmpDay["publicHoliday"])){ ?><img src="app/img/calendar/holiday.svg" class="vPublicHoliday"><?php } ?>
+					<?php if(!empty($tmpDay["publicHoliday"])){ ?><img src="app/img/calendar/holiday.svg" class="vPublicHolidayIcon"><?php } ?>
 				</td>
 			<?php } ?>
 			<td class="vWeekHeaderScrollbarShadow">&nbsp;</td>
@@ -224,12 +219,15 @@
 			<?php } ?>
 		</table>
 
-		<!--EVENEMENTS DE CHAQUE JOURS DE LA SEMAINE-->
+		
 		<?php
+		////	LISTE DES JOURS AFFICHES
 		foreach($tmpCal->evtListDays as $evtList){
+			////	EVENEMENTS DU JOUR AFFICHÉ
 			foreach($evtList as $tmpEvt){
 		?>
-			<?= $tmpEvt->objContainer("vEvtBlock",$tmpEvt->contextMenuOptions) ?>
+			<!--BLOCK DE CHAQUE EVT-->
+			<?= $tmpEvt->divContainer("vEvtBlock",$tmpEvt->contextMenuOptions) ?>
 				<div class="vEvtLabel" <?= Txt::tooltip($tmpEvt->tooltip) ?> onclick="<?= $tmpEvt->lightboxVue() ?>">
 					<?= $tmpEvt->title ?>
 					<div class="vEvtLabelHM"><?= $tmpEvt->dateLabel("mini") ?></div>

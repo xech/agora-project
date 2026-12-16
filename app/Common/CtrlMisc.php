@@ -163,7 +163,7 @@ class CtrlMisc extends Ctrl
 					foreach($tmpMdlObject::$searchFields as $tmpField){		//Parcourt chaque champ de l'objet
 						$vDatas["searchFields"][$tmpField]["checked"]=(!Req::isParam("searchFields") || in_array($tmpField,Req::param("searchFields")))  ?  "checked"  :  null;	//Sélectionne si besoin la checkbox du champ
 						$vDatas["searchFields"][$tmpField]["title"]=isset($vDatas["searchFields"][$tmpField]["title"]) ?? "";													//"title" de la checkbox (objets concernés)
-						$vDatas["searchFields"][$tmpField]["title"].=" - ".Txt::trad("OBJ_".$tmpMdlObject::objectType)."<br>";													//Type d'objet : "Fichier", "Dossier de fichier", etc
+						$vDatas["searchFields"][$tmpField]["title"].=" - ".Txt::trad("OBJ_LABEL_".$tmpMdlObject::objectType)."<br>";													//Type d'objet : "Fichier", "Dossier de fichier", etc
 					}
 				}
 			}
@@ -264,26 +264,40 @@ class CtrlMisc extends Ctrl
 	}
 
 	/********************************************************************************************************
-	 * VUE : AFFICHE DES PERSONNES SUR UNE CARTE (contacts/utilisateurs)
+	 * VUE : AFFICHE DES ADRESSES SUR UNE CARTE  >  CONTACT / USER / EVT
 	 ********************************************************************************************************/
-	public static function actionPersonsMap()
+	public static function actionMapLocation()
 	{
-		//Liste les personnes/adresses à afficher
+		////	Adresses à afficher
 		$adressList=[];
-		foreach(Ctrl::getCurObjects() as $tmpPerson){
-			//La personne est visible et possède une adresse
-			if($tmpPerson->readRight() && method_exists($tmpPerson,"hasAdress") && $tmpPerson->hasAdress()){
-				$tmpAdress=trim($tmpPerson->adress.", ".$tmpPerson->postalCode." ".str_ireplace("cedex","",$tmpPerson->city)." ".$tmpPerson->country,  ", ");
-				$tmpLabel=$tmpPerson->getLabel()." <br> ".$tmpAdress;
-				if(!empty($tmpPerson->companyOrganization) || !empty($tmpPerson->function))  {$tmpLabel.="<br>".trim($tmpPerson->function." - ".$tmpPerson->companyOrganization, " - ");}
-				$tmpImg=($tmpPerson->isProfileImg())  ?  $tmpPerson->pathProfileImg()  :  "app/img/map.svg";
-				$adressList[]=["adress"=>$tmpAdress, "personLabel"=>$tmpLabel, "personImg"=>$tmpImg];
+		foreach(Ctrl::getCurObjects() as $tmpObj){
+			////	Controle d'accès
+			if($tmpObj->readRight()){
+				////	CONTACT / USER
+				if(method_exists($tmpObj,"hasAdress") && $tmpObj->hasAdress()){
+					$adress=$tmpObj->adress.', '.$tmpObj->postalCode.' '.str_ireplace('cedex','',$tmpObj->city).' '.$tmpObj->country;
+					$adressImg=($tmpObj->isProfileImg())  ?  $tmpObj->pathProfileImg()  :  "app/img/map.svg";
+					$adressLabel=$tmpObj->getLabel();
+					if(!empty($tmpObj->companyOrganization))	{$adressLabel.='<br>'.$tmpObj->companyOrganization;}
+					if(!empty($tmpObj->function)) 				{$adressLabel.='<br>'.$tmpObj->function;}
+					$adressLabel.='<br><br>'.$adress;
+					$adressList[]=["adress"=>$adress, "adressImg"=>$adressImg, "adressLabel"=>$adressLabel];
+				}
+				////	EVT
+				elseif(!empty($tmpObj->location)){
+					$adressLabel=$tmpObj->getLabel().'<br><br>'.$tmpObj->location;
+					$adressList[]=["adress"=>$tmpObj->location, "adressImg"=>"app/img/map.svg", "adressLabel"=>$adressLabel];
+				}
 			}
 		}
-		//Affiche la carte : "gmap" ou "leaflet"
+		////	Aucune adresse : notif
+		if(empty($adressList)){
+			self::notify("mapLocationError");
+		}
+		////	Affiche la carte
 		$vDatas["adressList"]=json_encode($adressList);
 		$vDatas["mapTool"]=Ctrl::$agora->gMapsEnabled()  ?  "gmap"  :  "leaflet";
-		static::displayPage(Req::commonPath."VuePersonsMap.php",$vDatas);
+		static::displayPage(Req::commonPath."VueMapLocation.php",$vDatas);
 	}
 
 	/********************************************************************************************************

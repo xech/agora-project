@@ -17,13 +17,12 @@ function formControl(){
 
 
 <style>
-#bodyLightbox		{max-width:900px;}
-[name='title']		{width:45%;}
-[name="_idTheme"]	{min-width:200px; margin-left:30px;}
+#bodyLightbox			{max-width:850px;}
+input[name='title']		{width:50%; margin-right:30px;}
 
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
-	[name='title'], [name="_idTheme"]	{width:100%;}
+	input[name='title'], input[name="_idTheme"]	{width:100%;}
 	[name="_idTheme"]					{margin-left:0px; margin-top:20px;}
 }
 </style>
@@ -38,5 +37,5 @@ function formControl(){
 	<input type="text" name="title" value="<?= $curObj->title ?>" class="inputTitleName" placeholder="<?= Txt::trad("title").' '.Txt::trad("optional") ?>">
 
 	<!--THEME  &  DESCRIPTION  &  MENU COMMUN-->
-	<?= MdlForumTheme::selectInput($curObj->_idTheme).$curObj->descriptionEditor(false).$curObj->editMenuSubmit() ?>
+	<?= MdlForumTheme::selectInput($curObj->_idTheme).'<br>'.$curObj->descriptionEditor(false).'<br>'.$curObj->editMenuSubmit() ?>
 </form>

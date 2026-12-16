@@ -72,7 +72,7 @@ function moduleDisplay(){
 		////	PATH DU DOSSIER COURANT  + LISTE DES DOSSIERS  + LISTE DES TACHES
 		echo MdlFolder::menuPath(Txt::trad("TASK_addTask"),MdlTask::getUrlNew()).CtrlObject::vueFolders();
 		foreach($tasksList as $tmpTask){
-			echo $tmpTask->objContainer();
+			echo $tmpTask->divContainer();
 		?>
 				<div class="objContainerScroll">
 					<div class="objContainerTab vObjTasks">

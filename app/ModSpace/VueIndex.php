@@ -30,7 +30,7 @@
 		<?php
 		////	LISTE DES ESPACES
 		foreach($spaceList as $tmpSpace){
-			echo $tmpSpace->objContainer();
+			echo $tmpSpace->divContainer();
 		?>
 				<div class="objContainerScroll">
 					<div class="vSpaceName"><?= $tmpSpace->name ?></div>

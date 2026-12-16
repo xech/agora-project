@@ -149,7 +149,7 @@ label[for='spaceAffecAllUsers']	{font-size:1.15rem;}
 							</div>
 						<?php } ?>
 						<!--MODULE CALENDAR "Le module agenda reste toujours accessible.."-->
-						<?php if($modName=="calendar"){ ?><div class="infos" id="moduleCalendarDisabled"><img src="app/img/important.svg"> <?= Txt::trad("CALENDAR_moduleAlwaysEnabledInfo") ?></div><?php } ?>
+						<?php if($modName=="calendar"){ ?><div class="infos" id="moduleCalendarDisabled"><img src="app/img/info.svg"> <?= Txt::trad("CALENDAR_moduleAlwaysEnabledInfo") ?></div><?php } ?>
 					</div>
 					<div class="changeOrder" <?= Txt::tooltip("changeOrder") ?>><img src="app/img/verticalMove.svg"></div>
 				</div>

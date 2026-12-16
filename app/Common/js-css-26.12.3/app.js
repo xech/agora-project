@@ -36,10 +36,10 @@ ready(function(){
 function mainDisplay()
 {
 	////	Variables de base
-	isMainPage=(window.self==window.top);													//Page principale || Lightbox
-	if(isMainPage==true)  {confirmCloseForm=false;}											//Confirme une redirection si formulaire en cours d'édition
-	windowTopWidth =window.top.document.documentElement.clientWidth;						//Width de la fenêtre principale (sans scrollbar)
-	windowTopHeight=window.top.document.documentElement.clientHeight;						//Height de la fenêtre principale (idem)
+	isMainPage=(window.self==window.top);								//Page principale || Iframe de lightbox
+	window.top.confirmCloseForm=false;									//Confirme une redirection si formulaire en cours d'édition
+	windowTopWidth =window.top.document.documentElement.clientWidth;	//Width de la fenêtre principale (sans scrollbar)
+	windowTopHeight=window.top.document.documentElement.clientHeight;	//Height de la fenêtre principale (idem)
 
 	////	Fenêtre principale
 	if(isMainPage==true){
@@ -72,7 +72,7 @@ function mainTriggers()
 		tippy("[title]:not(.notooltip,[title=''])",{
 			maxWidth : 600,										//Largeur max du tooltip
 			allowHTML: true,									//active le html
-			delay: [700, 100],									//délais d'affichage / masquage
+			delay: [400, 100],									//délais d'affichage / masquage : pas trop long, sinon on passe à coté..
 			theme: 'light',										//theme du tooltip
 			animation: 'shift-toward',							//mode d'affichage
 			content(reference){									//Texte du tooltip
@@ -83,20 +83,17 @@ function mainTriggers()
 		});
 	}
 
-	////	Fancybox : resize l'iframe courante
+	////	Fancybox : Resize depuis l'iframe + Init les lightbox d'images et inline (mode "Declarative")
 	lightboxResize();
-
-	////	Fancybox : init le lightbox des images et lightbox inline (mode "Declarative")
-	let fancyboxThumbs=isMobile() ? false : {type:"classic"};
 	let fancyboxToolbar={
 		display:{left:[], right:["zoomIn","rotateCW","slideshow","fullscreen","thumbs","close"]}
 	};
-	Fancybox.bind("[data-fancybox='images'],.fancyboxImages", {l10n:fancyboxLang, Thumbs:fancyboxThumbs, Toolbar:fancyboxToolbar});
-	Fancybox.bind("[data-fancybox='inline']", {l10n:fancyboxLang, type:"html"});
+	window.top.Fancybox.bind("[data-fancybox='images'],.fancyboxImages", {l10n:fancyboxLang, Thumbs:{type:"classic"}, Toolbar:fancyboxToolbar});
+	window.top.Fancybox.bind("[data-fancybox='inline']", {l10n:fancyboxLang, type:"html"});
 
 	////	DblClick .objContainer : ouvre une lightbox pour éditer l'objet  ("off()" annule les triggers précédents si relance de "mainTriggers()")
 	$(".objContainer[data-url-edit]").off("dblclick").on("dblclick",function(){
-		lightboxOpen(this.getAttribute("data-url-edit"));
+		if(!isMobile())  {lightboxOpen(this.getAttribute("data-url-edit"));}
 	});
 
 	////	Ouvre un lien dans une lightbox  ("off()" annule les triggers précédents si relance de "mainTriggers()")
@@ -146,14 +143,20 @@ function controleFields()
 		}
 	});
 
-	////	<select> :  bgColor de l'input et de chaque <option>
-	$("select").on("change",function(){
-		let bgColor=$(this).find("option:selected").attr("data-color");
-		if(isValue(bgColor))	{$(this).css({background:bgColor,color:'white'});}
-	});
+	////	Change le BgColor des <select> ou <option>
+	function selectBgColor(elem, bgColor){
+		$(elem).css({
+			background:	isValue(bgColor) ? bgColor : 'var(--bg_input)',
+			color:		isValue(bgColor) ? 'white' : 'var(--color)'
+		});
+	}
+	////	<option> bgColor
 	$("select option").each(function(){
-		let bgColor=this.getAttribute("data-color");
-		if(isValue(bgColor))	{$(this).css({background:bgColor,color:'white'});}
+		selectBgColor(this, $(this).attr("data-bgcolor"));
+	});
+	////	<select> bgColor
+	$("select").on("change", function(){
+		selectBgColor(this, $(this).find("option:selected").attr("data-bgcolor"));
 	});
 
 	////	Charge le Datepicker
@@ -230,7 +233,7 @@ function menuContext()
 	$(".menuContext").on("mouseleave",function(){  $(".menuContext").hide();  });														//Masque le menu si mouseleave sur .menuContext
 	$(document).on("click",function(){  $(".menuContext").hide();  });																	//Masque si click sur la page, hors du menu (cf Tablette mode paysage)
 	$("#menuMobileClose,#menuMobileBg").on("click",function(){  menuMobileClose();  });													//Masque si click sur #menuMobileClose ou #menuMobileBg (black opacity)
-	$(".objSelectBoxDiv,.menuContextLaunch,.menuContext,[href],[onclick]").on("click",function(event){  event.stopPropagation();  });	//Pas de propagation de click sur tout le .objContainer
+	$(".objSelectCheckbox,.menuContextLaunch,.menuContext,[href],[onclick]").on("click",function(event){  event.stopPropagation();  });	//Pas de propagation de click sur tout le .objContainer
 	$(".objContainer").on("contextmenu",function(event){  menuContextShow(this,event);  return false;  });								//"return false" pour annuler le menu context du browser (par défaut)
 
 	////	Affichage via swipe sur mobile
@@ -332,7 +335,7 @@ function isMobile()
  ************************************************************************************************************/
 function isTouchDevice()
 {
-	return (navigator.maxTouchPoints > 1 || windowTopWidth <= 450);
+	return (navigator.maxTouchPoints > 1 || windowTopWidth <= 499);
 }
 
 /************************************************************************************************************
@@ -492,26 +495,36 @@ function asyncSubmit(thisForm)
 }
 
 /************************************************************************************************************
- * OUVRE UNE LIGHTBOX  (ex: "index.php?ctrl=file&action=FileDownload&typeId=file-1&displayFile=true&extension=pdf")
+ * OUVRE UNE LIGHTBOX
  ************************************************************************************************************/
 function lightboxOpen(fileSrc)
 {
-	if(isMainPage==false)								{window.top.lightboxOpen(fileSrc);}											//Relance lightboxOpen() depuis la page "parent"
-	else if(/pdf/i.test(fileSrc) && isTouchDevice())	{window.top.open(fileSrc);}													//Pdf sur mobile app :  nouvelle fenetre
-	else if(/pdf|txt/i.test(fileSrc))					{Fancybox.show([{src:fileSrc, type:"iframe", width:1200, height:1200}]);}	//Pdf/Txt sur desktop : nouvel iframe
-	else if(/mp4|mp3|webm/i.test(fileSrc))				{Fancybox.show([{src:fileSrc, type:"html5video"}]);}						//Video/Audio
+	if(isMainPage==false)								{window.top.lightboxOpen(fileSrc);}														//Relance lightboxOpen() depuis la page "parent"
+	else if(/pdf/i.test(fileSrc) && isTouchDevice())	{window.top.open(fileSrc);}																//Pdf sur mobile app :  nouvelle fenetre
+	else if(/pdf|txt/i.test(fileSrc))					{window.top.Fancybox.show([{src:fileSrc, type:"iframe", width:1200, height:1200}]);}	//Pdf/Txt sur desktop : nouvel iframe
+	else if(/mp4|mp3|webm/i.test(fileSrc))				{window.top.Fancybox.show([{src:fileSrc, type:"html5video"}]);}							//Video/Audio
 	else{
-		Fancybox.show([{type:"iframe", src:fileSrc}],{
-				l10n:fancyboxLang,																									//Charge les traductions des boutons
-				closeExisting:/edit/i.test(fileSrc),																				//Ferme au besoin une Fancybox dejà ouverte
-				dragToClose:false,																									//Désactive la fermeture de Fancybox via "drop"
+		window.top.Fancybox.show([{type:"iframe", src:fileSrc}],{
+				l10n:fancyboxLang,													//Charge les traductions des boutons
+				closeExisting:false,												//Ne ferme pas une Fancybox dejà ouverte : on superpose
+				dragToClose:false,													//Désactive la fermeture de Fancybox via "drop"
 				on:{
-					shouldClose:function(fancybox,slide){																			//Controle à la fermeture du Fancybox
-						if(window.top.confirmCloseForm==true){																		//Formulaire en cours d'édition : fermeture à confirmer
-							slide.preventDefault();																					//- Suspend la fermeture via Fancybox
-							confirmAlt(TRAD_confirmCloseForm).then((resolve)=>{														//- Fermeture confirmée : relance récursivement fancybox.close()
-								if(resolve==true)  {window.top.confirmCloseForm=false;  fancybox.close();}
+					shouldClose:function(fancybox,slide){							////	Controle la fermeture si un formulaire est en cours d'édition
+						if(window.top.confirmCloseForm==true){						//- fermeture à confirmer ?
+							slide.preventDefault();									//- suspend la fermeture via Fancybox
+							confirmAlt(TRAD_confirmCloseForm).then((resolve)=>{		//- fermeture confirmée : 
+								if(resolve==true){									//- confirmAlt retrourne "True"
+									window.top.confirmCloseForm=false;				//- réinit "confirmCloseForm"
+									fancybox.close();								//- relance récursivement fancybox.close()
+								}
 							});	
+						}
+					},
+					close:function(){												////	Fermeture de plusieurs lightbox superposées : lightboxResize()
+						const lightboxInstance=window.top.Fancybox.getInstance();	//- vérifie si une autre lightbox est affichée en dessous
+						const iframe=lightboxInstance?.getSlide()?.iframeEl;		//- iframe de la lightbox du dessous
+						if(iframe?.contentWindow){									//- iframe accessible ?
+							iframe.contentWindow.lightboxResize(true);				//- relance lightboxResize() depuis l'iframe (forceHeight=true)
 						}
 					}
 				}
@@ -521,55 +534,28 @@ function lightboxOpen(fileSrc)
 }
 
 /************************************************************************************************************
- * RELOAD LA PAGE PRINCIPALE DEPUIS UNE LIGHTBOX (ex: après edit d'objet)
+ * DIMENSIONS WIDTH/HEIGHT DE LA LIGHTBOX : LANCEE DEPUIS L'IFRAME
  ************************************************************************************************************/
-function lightboxRedir(urlNotify)
+function lightboxResize(forceHeight=false)
 {
-	const urlObj=new URL(window.top.location.href);												//Url de la page principale (Objet)
-	const paramList=["typeId","curTime","dashboardPoll"]										//Params à récupérer ("ctrl" du module, "typeId" du dossier, "curTime" de l'agenda, affichage "dashboardPoll")
-	const urlParams=urlObj.searchParams;														//Parametres à rechercher (Objet)
-	let urlRedir=urlObj.origin + urlObj.pathname + "?ctrl="+urlParams.get("ctrl").toString();	//Url sans ses paramètres, excepté "ctrl"
-	paramList.forEach(function(param){															//Parcours chaque parametre recherché
-		if(urlParams.has(param))  {urlRedir+="&"+param+"="+urlParams.get(param).toString();}	//Ajoute le param dans urlRedir
-	});
-	window.top.location.href=urlRedir+urlNotify;												//Reload la page principale avec les nouvelles notifications
-}
-
-/************************************************************************************************************
- * WIDTH / HEIGHT DE LA LIGHTBOX : LANCEE DEPUIS SON CONTENU VIA mainTriggers(), show(), etc.
- ************************************************************************************************************/
-function lightboxResize()
-{
-	const resizeWidthDefault=650;																				//Width par défaut des lightbox
-	if(isMainPage==false && window.top.$(".fancybox__iframe").exist()){											//Iframe affichée ?
-		if(typeof lightboxTimeout!="undefined")  {clearTimeout(lightboxTimeout);}								//Non cumul de Timeout
-		lightboxTimeout=setTimeout(function(){																	//Timeout le temps de lancer les show(), fadeIn(), etc (toujours > à $.fx.speeds)
-			let cssWidth=window.getComputedStyle(document.body).getPropertyValue("max-width");					//Width du contenu de l'iframe : cf. "max-width" de #bodyLightbox (en "px" ou "%")
-			let resizeWidth=parseInt(cssWidth);																	//resizeWidth en Integer
-			if(Number.isInteger(resizeWidth)==false) 	{resizeWidth=resizeWidthDefault;}						//resizeWidth par défaut si "max-width" non spécifié (même width que ".fancybox__content" dans "app.css")
-			if(/%/.test(cssWidth))						{resizeWidth=(windowTopWidth/100) * resizeWidth;}		//resizeWidth en % de width de la page principale
-			else if(resizeWidth > windowTopWidth)		{resizeWidth=windowTopWidth;}							//resizeWidth toujours <= à windowTopWidth
-			window.top.$(".fancybox__content,.fancybox__iframe").css("width",resizeWidth+"px");					//Applique le width au fancybox
-			let lightboxHeight=(windowTopWidth <= 490)  ?  windowTopHeight  :  document.body.scrollHeight+10;	//Toute la hauteur sur smartphone (fullpage) || Height du body de l'iframe
-			if(typeof lightboxHeightLast=="undefined" || lightboxHeight > lightboxHeightLast){					//Init le height OU agrandit le height après un show(), fadeIn(), etc
-				window.top.$(".fancybox__content,.fancybox__iframe").css("height",lightboxHeight+"px");			//Applique le height à lightboxContent & lightboxIframe
-				lightboxHeightLast=lightboxHeight;																//Enregistre le height
-			}
-		},200);
-	}
-}
-
-/************************************************************************************************************
- * COULEUR DE TEXTE EN CONTRASTE AVEC LE BACKGROUND-COLOR (equivalent css de "contrast-color")
- ************************************************************************************************************/
-function contrastColor(bgColor)
-{
-	const cleanHex=bgColor.replace('#', '');					// On retire le "#" si l'utilisateur l'a mis
-	const r = parseInt(cleanHex.substr(0, 2), 16);				//extrait le Rouge
-	const g = parseInt(cleanHex.substr(2, 2), 16);				//extrait le Vert
-	const b = parseInt(cleanHex.substr(4, 2), 16);				//extrait le Bleu
-	const luminance = (0.299 * r) + (0.587 * g) + (0.114 * b);	//Calcule la luminosité perçue
-	return (luminance > 145) ? '#333' : '#ffffff';		  //Texte en noir ou blanc en fonction de la luminosité
+	const widthDefault=650;																					//Width par défaut des lightbox
+	const lightboxInstance=window.top.Fancybox.getInstance();												//Instance de Fancybox affichée
+	if(isMainPage || !lightboxInstance)  {return false;}													// Iframe non affiché
+	if(typeof lightboxTimeout!="undefined")  {clearTimeout(lightboxTimeout);}								// Non cumul de Timeout
+	lightboxTimeout=setTimeout(()=>{																		// Timeout le temps de lancer les show(), fadeIn()... toujours supérieur à $.fx.speeds
+		const $lightbox=window.top.$(".fancybox__content,.fancybox__iframe");								// Lightbox : conteneur + iframe
+		const widthCSS=getComputedStyle(document.body).maxWidth;											// Width du contenu de l'iframe : cf. "max-width" de #bodyLightbox (en "px" ou "%")
+		let width=parseInt(widthCSS);																		// Width en Integer
+		if(isNaN(width))					{width=widthDefault;}											// Aucune valeur spécifiée : Width par défaut
+		else if (widthCSS.includes("%"))	{width=(windowTopWidth / 100) * width;}							// Width en pourcentage de la page principale
+		width=Math.min(width, windowTopWidth);                              								// Jamais plus large que la page principale
+		$lightbox.css("width", width);																		// Applique le width
+		const height=(windowTopWidth <= 499)  ?  windowTopHeight  :  document.body.scrollHeight;			// Height : plein écran sur smartphone, sinon hauteur du contenu
+		if(typeof lightboxHeightLast=="undefined" || forceHeight==true || height > lightboxHeightLast){ 	// Init le height || force le height || agrandit le height après un show(), fadeIn(), etc
+			$lightbox.css("height", height);																// Applique le height
+			lightboxHeightLast = height;																	// Enregistre le height
+		}
+	},200);
 }
 
 /************************************************************************************************************
@@ -589,6 +575,34 @@ ready(function(){
 		$.fn.slideToggle=function(){	lightboxResize();	return slideToggleBASIC.apply(this,arguments); };
 	}
 });
+
+/************************************************************************************************************
+ * RELOAD LA PAGE PRINCIPALE DEPUIS UNE LIGHTBOX (ex: après edit d'objet)
+ ************************************************************************************************************/
+function lightboxRedir(urlNotify)
+{
+	const urlObj=new URL(window.top.location.href);												//Url de la page principale (Objet)
+	const paramList=["typeId","curTime","dashboardPoll"]										//Params à récupérer ("ctrl" du module, "typeId" du dossier, "curTime" de l'agenda, affichage "dashboardPoll")
+	const urlParams=urlObj.searchParams;														//Parametres à rechercher (Objet)
+	let urlRedir=urlObj.origin + urlObj.pathname + "?ctrl="+urlParams.get("ctrl").toString();	//Url sans ses paramètres, excepté "ctrl"
+	paramList.forEach(function(param){															//Parcours chaque parametre recherché
+		if(urlParams.has(param))  {urlRedir+="&"+param+"="+urlParams.get(param).toString();}	//Ajoute le param dans urlRedir
+	});
+	window.top.location.href=urlRedir+urlNotify;												//Reload la page principale avec les nouvelles notifications
+}
+
+/************************************************************************************************************
+ * COULEUR DE TEXTE EN CONTRASTE AVEC LE BACKGROUND-COLOR (equivalent css de "contrast-color")
+ ************************************************************************************************************/
+function contrastColor(bgColor)
+{
+	const cleanHex=bgColor.replace('#', '');					// On retire le "#" si l'utilisateur l'a mis
+	const r = parseInt(cleanHex.substr(0, 2), 16);				//extrait le Rouge
+	const g = parseInt(cleanHex.substr(2, 2), 16);				//extrait le Vert
+	const b = parseInt(cleanHex.substr(4, 2), 16);				//extrait le Bleu
+	const luminance = (0.299 * r) + (0.587 * g) + (0.114 * b);	//Calcule la luminosité perçue
+	return (luminance > 145) ? '#333' : '#ffffff';		  //Texte en noir ou blanc en fonction de la luminosité
+}
 
 /************************************************************************************************************
  * SURCHARGES JQUERY : AJOUTE UN ".fail()" A "$.ajax" POUR AFFICHER LES ERREURS DANS LA CONSOLE

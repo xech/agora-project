@@ -82,7 +82,7 @@ ready(function(){
 /*****    RESPONSIVE LARGE*/
 @media screen and (max-width:1199px){
 	#historyLabel					{border-bottom:none; margin:0px;}
-	#mobileRecipients, #mailOptions	{margin-top:30px; border:1px solid #ccc; border-radius:3px;}
+	#mobileRecipients, #mailOptions	{margin-top:30px; padding:5px; border:var(--border); border-radius:var(--border_radius_min);}
 	#mailOptions, #mailOptions>div	{display:block; width:100%;}
 	#mailOptions>div>div			{padding:10px 5px;}/*ligne d'option*/
 	.submitButton					{text-align:center; margin-block:30px;}/*surcharge*/
@@ -140,7 +140,7 @@ ready(function(){
 			</div>
 
 			<!--HISTORIQUE DES MAILS ENVOYES-->
-			<div id="historyLabel" class="miscContainer" onclick="lightboxOpen('?ctrl=mail&action=mailHistory');"><img src="app/img/history.svg"> <?= Txt::trad("MAIL_historyTitle") ?></div>
+			<div id="historyLabel" class="miscContainer" onclick="lightboxOpen('index.php?ctrl=mail&action=mailHistory');"><img src="app/img/history.svg"> <?= Txt::trad("MAIL_historyTitle") ?></div>
 		</div>
 
 		<div id="pageContent">

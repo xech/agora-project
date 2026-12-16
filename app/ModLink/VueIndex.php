@@ -29,7 +29,7 @@
 			$adressURL=htmlspecialchars($tmpLink->adress, ENT_QUOTES,'UTF-8');	//Encode les caractères spéciaux et échappe les guillemets simples/doubles
 			if(Req::isMobileApp())  {$adressURL.="#fromMobileApp";}				//App mobile
 			$adressLabel=(!empty($tmpLink->description))  ?  '<span '.Txt::tooltip($adressURL).'>'.$tmpLink->description.'</span>'  :  Txt::reduce($adressURL);//Ajoute la description
-			echo $tmpLink->objContainer();
+			echo $tmpLink->divContainer();
 		?>
 				<div class="objContainerScroll">
 					<div class="objContainerTab">

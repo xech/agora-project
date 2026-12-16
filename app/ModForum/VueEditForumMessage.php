@@ -1,5 +1,5 @@
 <style>
-#bodyLightbox		{max-width:900px;}
+#bodyLightbox		{max-width:850px;}
 input[name='title']	{width:100%;}
 </style>
 

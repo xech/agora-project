@@ -144,7 +144,7 @@ class MdlCalendarEvent extends MdlObject
 	 ********************************************************************************************************/
 	public function contextMenu($options=null)
 	{
-		////	"Retirer l'événement de l'agenda BIDULE"
+		////	"Retirer l'événement de l'agenda 'Mon agenda'"
 		if(!empty($options["_idCal"])  &&  $this->affectationDeleteRight($options["_idCal"])  &&  count($this->affectedCalendars())>=2){
 			$curCalendar=Ctrl::getObj("calendar",$options["_idCal"]);
 			$options["objOptions"][]=[
@@ -181,13 +181,14 @@ class MdlCalendarEvent extends MdlObject
 	}
 
 	/********************************************************************************************************
-	 * SURCHARGE : LISTE DES USERS AFFECTÉS AUX AGENDAS OÙ SE TROUVE L'EVT
+	 * SURCHARGE : USERS POUVANT CONSULTER / EDITER LES AGENDAS OÙ SE TROUVE L'EVT
 	 ********************************************************************************************************/
 	public function affectedUserIds($accessWrite=false)
 	{
 		$affectedUserIds=[];
 		foreach($this->affectedCalendars() as $tmpCal){
-			$calUserIds=($tmpCal->isPersonal())  ?  $tmpCal->affectedUserIds(true)  :  $tmpCal->affectedUserIds($accessWrite);
+			if($tmpCal->isPersonal())	{$calUserIds=$tmpCal->affectedUserIds(true);}			//Agenda perso : écriture uniquement
+			else						{$calUserIds=$tmpCal->affectedUserIds($accessWrite);}	//Agenda de resource : lecture ou écriture
 			$affectedUserIds=array_merge($affectedUserIds,$calUserIds);
 		}
 		return array_unique($affectedUserIds);
@@ -251,11 +252,12 @@ class MdlCalendarEvent extends MdlObject
 		if($this->_affectedCalendars===null){
 			$affectationList=Db::getTab("SELECT * FROM ap_calendarEventAffectation WHERE _idEvt=".$this->_id);
 			foreach($affectationList as $affectation){
-				$tmpCalendar=Ctrl::getObj("calendar",$affectation["_idCal"]);							//Récupère l'agenda
-				if(!empty($affectation["confirmed"]))	{$this->_confirmedCalendars[]=$tmpCalendar;}	//Affectation confirmée sur l'agenda
-				else									{$this->_proposedCalendars[] =$tmpCalendar;}	//Affectation proposée sur l'agenda
+				$_idCal=$affectation["_idCal"];																//_id de l'agenda : clé des arrays
+				$tmpCalendar=Ctrl::getObj("calendar",$_idCal);												//Récupère l'agenda
+				if(!empty($affectation["confirmed"]))	{$this->_confirmedCalendars[$_idCal]=$tmpCalendar;}	//Affectation confirmée sur l'agenda
+				else									{$this->_proposedCalendars[$_idCal] =$tmpCalendar;}	//Affectation proposée sur l'agenda
 			}
-			$this->_affectedCalendars=array_merge($this->_confirmedCalendars, $this->_proposedCalendars);//Affectations confirmés + proposés
+			$this->_affectedCalendars=$this->_confirmedCalendars + $this->_proposedCalendars;//Affectations confirmés + proposés (pas de 'array_merge' pour préserver les clés numériques !)
 		}
 		if($confirmed==="all")		{return $this->_affectedCalendars;}
 		elseif($confirmed===true)	{return $this->_confirmedCalendars;}
@@ -267,7 +269,8 @@ class MdlCalendarEvent extends MdlObject
 	 ********************************************************************************************************/
 	public function isAffectedCalendar($tmpCal, $confirmed="all")
 	{
-		return in_array($tmpCal,$this->affectedCalendars($confirmed));
+		$affectedCalendars=$this->affectedCalendars($confirmed);
+		return isset($affectedCalendars[$tmpCal->_id]);
 	}
 
 	/********************************************************************************************************
@@ -298,7 +301,7 @@ class MdlCalendarEvent extends MdlObject
 		//// Evt "allDay"
 		elseif($format!="mini"){
 			return Txt::dateLabel("dateDefault", $this->timeBegin, $this->timeEnd).
-					'<img src="app/img/arrowLabel.svg">'.Txt::trad("CALENDAR_allDay").'<img src="app/img/calendar/allDay.svg">';
+					'<img src="app/img/arrowLabel.svg">'.Txt::trad("CALENDAR_allDay").'&nbsp;<img src="app/img/calendar/allDay.svg">';
 		}
 	}
 
@@ -325,7 +328,7 @@ class MdlCalendarEvent extends MdlObject
 			}
 			//// Exceptions de périodicité
 			if(!empty($this->periodDateExceptions)){
-				$periodLabel.='<br><br><img src="app/img/cycleNot.svg"> '.Txt::trad("CALENDAR_periodDateExceptions").' : ';
+				$periodLabel.='<br><br><img src="app/img/repeatNot.svg"> '.Txt::trad("CALENDAR_periodDateExceptions").' : ';
 				foreach(array_filter(Txt::txt2tab($this->periodDateExceptions)) as $tmpKey=>$tmpVal){	//"array_filter" enlève les valeurs vides
 					if($tmpKey>0)  {$periodLabel.=", ";}
 					$periodLabel.=ucfirst(Txt::dateLabel("dateDefault",$tmpVal));

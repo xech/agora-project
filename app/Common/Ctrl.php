@@ -166,7 +166,7 @@ abstract class Ctrl
 								Txt::trad("USER_dblAuthMailMessage").' : <br><br>'.
 								'<b style="font-size:1.5rem">'.$_SESSION['dblAuthCode'].'</b>';
 				Tool::sendMail($mailsTo, $mailSubject, $mailMessage, ["noNotify"]);						//Envoie l'email, sans notif
-				Ctrl::redir("index.php?ctrl=offline&dblAuthForm=true");									//Redir en page d'accueil et affiche le formulaire
+				self::redir("index.php?ctrl=offline&dblAuthForm=true");									//Redir en page d'accueil et affiche le formulaire
 			}
 			////	DOUBLE AUTHENTIFICATION -> ETAPE 2 : VALIDE LA DOUBLE AUTHENTIFICATION
 			elseif($connectViaDblAuth==true){
@@ -357,13 +357,11 @@ abstract class Ctrl
 					if(method_exists($modCtrl,"getPlugins"))  {$vDatasHeader["pluginsShortcut"]=array_merge($vDatasHeader["pluginsShortcut"], $modCtrl::getPlugins(["type"=>"shortcut"]));}
 				}
 				//HeaderMenu : Liste des espaces et modules +  Inscription d'utilisateurs  +  Affichage du label des modules
-				$vDatasHeader["spaceList"]=self::$curUser->spaceList();
-				$vDatasHeader["moduleList"]=self::$curSpace->moduleList();
 				$vDatasHeader["userInscriptionValidate"]=(count(CtrlUser::userInscriptionValidate())>0);
 				$vDatasHeader["connectSpaceSwitchLabel"]=Req::connectSpaceSwitch()  ?  Txt::trad('connectSpaceSwitchInfo',true).' '.(Req::isHost()?HOST_DOMAINE:null)  :  null;
-				$vDatas["headerMenu"]=self::getVue(Req::commonPath."VueHeaderMenu.php",$vDatasHeader);
+				$vDatas["headerMenu"]=self::getVue(Req::commonPath."VueStructureHeaderMenu.php",$vDatasHeader);
 				//Messenger (cf. "CtrlMisc::actionMessengerUpdate()")
-				if(self::$curUser->messengerEnabled())  {$vDatas["messenger"]=self::getVue(Req::commonPath."VueMessenger.php");}
+				if(self::$curUser->messengerEnabled())  {$vDatas["messenger"]=self::getVue(Req::commonPath."VueStructureMessenger.php");}
 			}
 			//// WALLPAPER & FOOTER
 			if(Req::isMobile()==false){

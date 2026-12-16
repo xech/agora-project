@@ -3,19 +3,42 @@
 CHANGELOG - HISTORIQUE DES VERSIONS 
 -----------------------------------
 
+VERSION 26.12.3
+---------------
+Agenda : Nouvel affichage des adresses d'événements sur Google Map / OpenStreetMap
+Agenda : Amélioration du menu d'édition des événements
+Utilisateurs : Amélioration du menu d'édition des Groupes
+Optimisation de l'édition des catégories (catégorie d'événement, thème du forum, statut de tâche)
+Optimisation des superpositions et resize des lightbox
+Optimisation de l'affichage des infobulles
+Mise à jour des librairies de cartographie Google Map / OpenStreetMap
+Correction de l'affichage de sondage sur MySql avec l'option "sql_mode=only_full_group_by"
+Correction des événements "Toute la journée" et récurrents dans l'export ou la syncro d'agenda au format iCal
+-----
+Calendar: New display for event addresses via Google Maps / OpenStreetMap
+Calendar: Improved event editing menu
+Users: Improved group editing menu
+Optimized category editing (event categories, forum topics, task statuses)
+Optimized lightbox overlays and resizing
+Optimizing the display of tooltips
+Updated Google Maps / OpenStreetMap mapping libraries
+Fixed display of polls in MySQL when the "sql_mode=only_full_group_by" option is enabled
+Fixed "All day" and repeated events in calendar export or calendar sync to iCal format.
+
+
 VERSION 26.11.3
 ---------------
-Consolidation des protections anti XSS et CSRF
-Amélioration de la présentation du menu principal du header
+Amélioration du menu principal du header
 Amélioration des menus contextuels sur mobile
+Consolidation des protections anti XSS et CSRF
 Optimisation des scripts CSS principaux
 Optimisation de l'affichage de l'éditeur en mode "sombre"
 Correction de l'impression des agendas en mode "sombre"
 Correction de la validation de fermeture de fenêtre d'un élément en cours d'édition
 -----
-Strengthened anti-XSS and CSRF protections
 Improved presentation of the main header menu
 Enhanced contextual menus for mobile
+Strengthened anti-XSS and CSRF protections
 Optimized core CSS scripts
 Optimized editor display in "dark" mode
 Fixed calendar printing in "dark" mode

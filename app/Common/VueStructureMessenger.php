@@ -75,7 +75,7 @@ function messengerDisplay(messengerDisplayModeNew)
 	//// Masque le messenger principal
 	if(messengerDisplayMode=="none"){
 		$("#messengerMain").fadeOut();										//Masque le messenger!
-		$("#headerModuleMessenger").removeClass("vHeaderModuleCurrent");	//cf. VueHeaderMenu.php
+		$("#headerModuleMessenger").removeClass("vHeaderModuleCurrent");	//cf. VueStructureHeaderMenu.php
 		if(isMobile())  {$("body").css("overflow","visible");}				//Réactive le scroll de la page en arriere plan
 	}
 	//// Affiche le messenger principal
@@ -92,7 +92,7 @@ function messengerDisplay(messengerDisplayModeNew)
 	
 		//// Affiche le messenger  &&  Check un ou plusieurs users
 		$("#messengerMain").show();										//Affiche le messenger!
-		$("#headerModuleMessenger").addClass("vHeaderModuleCurrent");	//cf. VueHeaderMenu.php
+		$("#headerModuleMessenger").addClass("vHeaderModuleCurrent");	//cf. VueStructureHeaderMenu.php
 		$(".messengerUserCheckbox").prop("checked",false);				//Réinit le "check" des users
 		if($.isNumeric(messengerDisplayMode))	{$("#messengerUserCheckbox"+messengerDisplayMode).prop("checked",true);}												//User spécifique "checked"
 		else if(messengerDisplayMode=="all")	{ messengerCheckedUsers.forEach(function(idUserTmp){ $("#messengerUserCheckbox"+idUserTmp).prop("checked",true); }); }	//Re-check les users déjà sélectionné lors d'une discussion à plusieurs
@@ -225,8 +225,8 @@ async function launchVisioPropose()
 .vMessengerUser .personImg						{width:22px; height:22px; margin-right:5px;}/*img des users dans le form de selection (cf. "actionMessengerUpdate()")*/
 
 /*Liste des messages*/
-#messengerMessagesList							{position: relative;}
-#messengerMessagesList::before 					{position:absolute; z-index:-1; width:100%; height:100%; content:""; background:url('app/img/chat.svg') 90% 90% / 300px 300px no-repeat; opacity:0.1;}/*pseudo élément de background*/
+#messengerMessagesList							{position:relative;}
+#messengerMessagesList::before 					{position:absolute; z-index:-1; width:100%; height:100%; content:""; background:url('app/img/chat.svg') 90% 90% / 300px 300px no-repeat; opacity:0.08;}/*pseudo élément de background*/
 .vMessengerMessage								{width:100%;}
 .vMessengerMessage tr:hover						{background:#333;}
 .vMessengerMessage td							{padding:4px; cursor:help; vertical-align:middle;}
@@ -251,6 +251,7 @@ async function launchVisioPropose()
 	.vLivecounterUser							{margin:0px;}
 	.vLivecounterUser .personImg				{display:none;}
 	#messengerMain								{bottom:0px; width:100%; height:100%; box-shadow:none; border-radius:0px; padding:0px; font-size:0.9rem;}
+	#messengerMessagesList::before 				{background:none;}
 	.vMessengerMessageDateAutor					{min-width:60px; max-width:100px; font-size:0.9rem;}/*Width toujours ajusté mais 100px max*/
 	#messengerFormUsers							{width:130px;}
 	.vMessengerUser								{margin:12px 4px;}

@@ -100,7 +100,7 @@ function formControl(){
 
 
 <form action="index.php" method="post" id="mainForm" enctype="multipart/form-data">
-	<!--TITRE MOBILE-->
+	<!--TITRE DE LIGHTBOX-->
 	<?= $curObj->lightboxTitle("FILE_addFile") ?>
 
 	<!--NOUVELLE VERSION D'UN FICHIER  ||  AJOUT DE FICHIERS DE FICHIERS VIA PLUPLOAD OU INPUT FILE-->
@@ -133,13 +133,13 @@ function formControl(){
 			<label for="imageResizeInput"><?= Txt::trad("FILE_imgReduce") ?></label>
 		</div>
 		<!--TEXTAREA/DESCRIPTION : LABEL TOOGLE-->
-		<div id="textareaToogle" onclick="$('#textareaDiv').slideToggle()">
+		<div class="textareaToogle" onclick="$('.textareaDiv').slideToggle()">
 			<img src="app/img/description.svg"> <label><?= Txt::trad("description") ?> <img src="app/img/arrowDown.svg"></label>
 		</div>
 	</div>
 
 	<!--TEXTAREA/DESCRIPTION : FIELD-->
-	<div id="textareaDiv">
+	<div class="textareaDiv">
 		<textarea name="description" placeholder="<?= Txt::trad("description") ?>"></textarea>
 	</div>
 

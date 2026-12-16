@@ -35,10 +35,10 @@ class CtrlLog extends Ctrl
 		$logList=Db::getTab("SELECT * FROM ap_log WHERE ".$sqlLogs." ORDER BY `date` DESC");						//Récupère les logs de l'espace courant
 		foreach($logList as $logKey=>$log){
 			$moduleTradKey=strtoupper($log["moduleName"])."_MODULE_NAME";											//Traduction du module
-			if(!empty($log["date"]))		{$log["date"]=substr($log["date"],0,16);}								//Label date
+			if(!empty($log["date"]))		{$log["date"]=$log["date"];}											//Date brute : avec les secondes
 			if(!empty($log["action"]))		{$log["action"]=Txt::trad("LOG_".$log["action"]);}						//Label de l'action : "ajout", "suppression", etc
 			if(!empty($log["_idUser"]))		{$log["userName"]=Ctrl::getObj("user",$log["_idUser"])->getLabel();}	//Label de l'user
-			if(!empty($log["objectType"]))	{$log["objectType"]=Txt::trad("OBJ_".$log["objectType"]);}				//Label du type d'objet : "Fichier", "Dossier de fichier", etc
+			if(!empty($log["objectType"]))	{$log["objectType"]=Txt::trad("OBJ_LABEL_".$log["objectType"]);}		//Label du type d'objet : "Fichier", "Dossier de fichier", etc
 			if(Txt::isTrad($moduleTradKey))	{$log["moduleName"]=Txt::trad($moduleTradKey);}							//label des modules
 			$logList[$logKey]=$log;																					//Update le log
 		}

@@ -49,7 +49,7 @@
 					<?php } ?>
 					<!--EDITION DES GROUPES-->
 					<?php if(MdlUserGroup::addRight()){ ?>
-						<div class="menuLine" onclick="lightboxOpen('?ctrl=user&action=VueEditUserGroup')" <?= Txt::tooltip("USER_spaceGroupsEditBis") ?> >
+						<div class="menuLine" onclick="lightboxOpen('index.php?ctrl=user&action=VueEditUserGroup')" <?= Txt::tooltip("USER_spaceGroupsEditBis") ?> >
 							<div class="menuIcon"><img src="app/img/edit.svg"></div>
 							<div><?= Txt::trad("USER_spaceGroupsEdit") ?></div>
 						</div>
@@ -86,7 +86,7 @@
 		<!--LISTE DES USERS-->
 		<?php foreach($displayedUsers as $tmpUser){ ?>
 			<!--BLOCK DE L'USER-->
-			<?= $tmpUser->objContainer() ?>
+			<?= $tmpUser->divContainer() ?>
 				<div class="objContainerScroll">
 					<div class="objContainerTab">
 						<div class="objIcon"><?= $tmpUser->profileImg(true,false) ?></div>

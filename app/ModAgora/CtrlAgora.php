@@ -102,7 +102,7 @@ class CtrlAgora extends Ctrl
 			}
 			////	Notif & Relance la page
 			Ctrl::notify("modifRecorded","success");
-			self::redir("index.php?ctrl=".Req::$curCtrl);
+			self::redir("index.php?ctrl=agora");
 		}
 		////	Supprime un wallpaper?
 		if(Req::isParam("deleteCustomWallpaper")){

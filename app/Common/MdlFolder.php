@@ -44,11 +44,11 @@
 	}
 
 	/********************************************************************************************************
-	 * SURCHARGE : URL D'ACCÈS À L'OBJET  >  EDITE VIA "actionVueEditFolder()"
+	 * SURCHARGE : URL D'ACCÈS À L'OBJET  >  EDITE VIA "actionVueFolderEdit()"
 	 ********************************************************************************************************/
 	public function getUrl($display=null)
 	{
-		return ($display=="edit")  ?  "index.php?ctrl=object&action=VueEditFolder&typeId=".$this->typeId  :  parent::getUrl($display);
+		return ($display=="edit")  ?  "index.php?ctrl=object&action=VueFolderEdit&typeId=".$this->typeId  :  parent::getUrl($display);
 	}
 
 	/********************************************************************************************************

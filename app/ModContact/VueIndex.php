@@ -31,7 +31,7 @@
 		////	PATH DU DOSSIER COURANT  + LISTE DES DOSSIERS  + LISTE DES CONTACTS
 		echo MdlFolder::menuPath(Txt::trad("CONTACT_addContact"),MdlContact::getUrlNew()).CtrlObject::vueFolders();
 		foreach($contactList as $tmpContact){
-			echo $tmpContact->objContainer();
+			echo $tmpContact->divContainer();
 		?>
 				<div class="objContainerScroll">
 					<div class="objContainerTab">

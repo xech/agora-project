@@ -1,20 +1,22 @@
 <style>
-#bodyLightbox			{max-width:900px;}
-.lightboxTitle select	{float:right; font-size:0.95rem;}
+#bodyLightbox			{max-width:850px;}
+#vSortEvents			{float:right; font-size:0.95rem; margin-block:-20px 30px;}
 .vEvtTable				{display:table; width:100%;}
 .vEvtRow				{display:table-row;}
 .vEvtRow>div			{display:table-cell; padding:5px; text-align:left;}
+.vEvtRow>div:last-child	{width:300px;}/*libellé des dates*/
 </style>
 
 
 <div>
 	<div class="lightboxTitle">
 		<?= Txt::trad("CALENDAR_evtAutor") ?>
-		<select onchange="location.href='?ctrl=calendar&action=MyEvents&sortEvents='+this.value">
-			<option value="dateCrea"><?= Txt::trad("CALENDAR_evtAutorSortCrea") ?>
-			<option value="dateBegin" <?= Req::param("sortEvents")=="dateBegin" ? "selected" : null ?>><?= Txt::trad("CALENDAR_evtAutorSortBegin") ?>
-		</select>
 	</div>
+
+	<select onchange="location.href='?ctrl=calendar&action=MyEvents&sortEvents='+this.value" id="vSortEvents">
+		<option value="dateCrea"><?= Txt::trad("CALENDAR_evtAutorSortCrea") ?>
+		<option value="dateBegin" <?= Req::param("sortEvents")=="dateBegin" ? "selected" : null ?>><?= Txt::trad("CALENDAR_evtAutorSortBegin") ?>
+	</select>
 
 	<!--LISTE DES EVT-->
 	<div class="vEvtTable">

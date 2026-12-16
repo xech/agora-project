@@ -1,10 +1,9 @@
 <?php if(Ctrl::$agora->gOAuthEnabled()){ ?><script src="https://apis.google.com/js/api.js"></script><?php } ?>
 
 <script>
-////	INIT
 ready(function(){
 	<?php if(Ctrl::$agora->gOAuthEnabled()){ ?>
-	////	Import des contacts via l'API Google People
+	////	IMPORT DES CONTACTS VIA L'API GOOGLE PEOPLE
 	gapi.load("client", function(){
 		gapi.client.init({
 			clientId:"<?= Ctrl::$agora->gIdentityClientId ?>",													//Client ID de Google OAuth
@@ -17,7 +16,7 @@ ready(function(){
 		});
 	});
 
-	////	Affiche la liste des personne, appelé via l'API "People"
+	////	AFFICHE LA LISTE DES PERSONNE, APPELÉ VIA L'API "PEOPLE"
 	function gPeopleGetContacts()
 	{
 		// Lance la récupération si on est bien connecté
@@ -72,7 +71,7 @@ ready(function(){
 	}
 	<?php } ?>
 
-	////	Controle du formulaire multiple gPeople et le nombre de contacts sélectionnés
+	////	CONTROLE DU FORM : GPEOPLE ET NOMBRE DE CONTACTS SÉLECTIONNÉS
 	$("#gPeopleForm").on("submit",function(event){
 		if($("input[name='gPeopleContacts[]']:checked").length==0){
 			event.preventDefault();//Stop la validation du form
@@ -80,7 +79,7 @@ ready(function(){
 		}
 	});
 
-	////	Contrôle du formulaire simple
+	////	CONTRÔLE DU FORM PRINCIPAL
 	$("#invitationForm").on("submit",function(event){
 		event.preventDefault();
 		////	Nom/prénom/Email à spécifier

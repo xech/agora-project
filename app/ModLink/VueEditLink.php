@@ -4,7 +4,7 @@ input[name='adress']	{width:100%;}
 
 
 <form action="index.php" method="post" id="mainForm" enctype="multipart/form-data">
-	<!--TITRE MOBILE-->
+	<!--TITRE DE LIGHTBOX-->
 	<?= $curObj->lightboxTitle("LINK_addLink") ?>
 	
 	<!--URL & DESCRIPTION-->

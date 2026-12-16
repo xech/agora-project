@@ -28,23 +28,15 @@
 	.vWeekNbOfYear							{width:18px; font-size:0.8rem; opacity:0.5;}				/*numero des semaines dans l'année*/
 	.vMonthTable .vWeekNbOfYear:hover		{background:var(--bg_select);}	  							/*numero des semaines dans l'année*/
 	.vMonthRow								{height:17%; min-height:17%;}								/*Hauteur des lignes basé sur 6 semaines (soit 17%)*/
-	/*Cellules du jour*/
-	.vMonthDayCell							{position:relative; vertical-align:top; padding:0px; background:var(--bg_container);}/*cells du jour*/
-	.vMonthDayCell							{border:var(--border_table);}								/*bordure des cells des jours*/
+	.vMonthDayCell							{position:relative; vertical-align:top; padding:0px; background:var(--bg_container);border:var(--border_table);}/*cells du jour*/
 	.vMonthDayOtherMonth					{background:var(--bg_fieldset);} 	  						/*Cell des jours des autres mois*/
 	.vMonthDayHeader						{width:100%; height:27px;}									/*Label du jour + jour ferie + ajout d'evt*/
 	.vMonthDayHeader img[src*='add']		{width:23px; height:23px;}									/*ajouter un evt*/
 	.vMonthDayNb							{width:25px; text-align:center;}							/*Numéro du jour du mois*/
-	.vMonthDayPublicHoliday					{color:#080; font-size:0.85rem;}							/*Libellé du jour férié*/
+	.vPublicHolidayLabel					{color:#080; font-size:0.85rem;}							/*Libellé du jour férié*/
 	.vMonthDayHeader .vMonthDayAddEvt		{width:25px; visibility:hidden; cursor:pointer;}			/*Ajout d'evt "Plus" : masqué par défaut*/
 	.vMonthDayHeader:hover .vMonthDayAddEvt	{visibility:visible;}										/*Idem : affiche au survol label du jour*/
-
-	/*****    RESPONSIVE LARGE*/
-	@media screen and (max-width:1199px){
-		.vMonthDayHeader					{font-size:0.7em; font-weight:normal;}
-		.vEvtLabel							{font-size:0.8rem; line-height:12px;}
-		.vEvtLabelDate, .vWeekNbOfYear, .vMonthDayPublicHoliday	{display:none!important;}
-	}
+	.vEvtLabelHour							{margin-right:3px; font-size:0.9rem;}
 	</style>
 <?php } ?>
 
@@ -71,16 +63,16 @@
 					<table class="vMonthDayHeader">
 						<tr>
 							<td class="vMonthDayNb"><span class="<?= $tmpDay["isToday"]==true?'circleNb':null ?>"><?= $tmpDay["dayOfMonth"] ?></span></td>
-							<td class="vMonthDayPublicHoliday"><?= $tmpDay["publicHoliday"] ?></td>
+							<td class="vPublicHolidayLabel"><?= $tmpDay["publicHoliday"] ?></td>
 							<?php if($tmpCal->addProposeEvt()){ ?><td class="vMonthDayAddEvt"><img src="app/img/addBlue.svg"<?= $tmpCal->addEvtTooltip ?> onclick="lightboxOpen('<?= $tmpCal->urlNewEvt.'&newEvtTimeBegin='.$tmpDay['newEvtTimeBegin'] ?>')"></td><?php } ?>
 						</tr>
 					</table>
 					<!--EVENEMENTS DU JOUR-->
 					<?php foreach($tmpCal->evtListDays[$dayYmd] as $tmpEvt){ ?>
-						<?= $tmpEvt->objContainer("vEvtBlock",$tmpEvt->contextMenuOptions) ?>
+						<?= $tmpEvt->divContainer("vEvtBlock",$tmpEvt->contextMenuOptions) ?>
 							<div class="vEvtLabel" onclick="<?= $tmpEvt->lightboxVue() ?>" <?= Txt::tooltip($tmpEvt->tooltip) ?>>
-								<span class="vEvtLabelDate"><?= $tmpEvt->dateLabel("mini",true) ?></span>
-								<?= $tmpEvt->title ?>
+								<span class="vEvtLabelHour"><?= $tmpEvt->dateLabel("mini",true) ?></span>
+								<span><?= $tmpEvt->title ?></span>
 							</div>
 						</div>
 					<?php } ?>

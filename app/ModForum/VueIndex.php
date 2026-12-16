@@ -59,11 +59,12 @@ ready(function(){
 		<!--SUJET >  "RETOUR VERS L'ACCUEIL"-->
 		<?php if($forumDisplay=="suject"){ ?>
 			<div class="pathMenu miscContainer">
-				<div class="pathMenuHome" onclick="redir('index.php?ctrl=forum')"><img src="app/img/home.svg"><?= Txt::trad("FORUM_forumRoot") ?></div>
-					<?php if($curSubject->addContentRight()){ ?>
-						<div class="pathMenuAdd" <?= Txt::tooltip("FORUM_addMessage") ?> onclick="lightboxOpen('<?= MdlForumMessage::getUrlNew() ?>');"><img src="app/img/addBlue.svg"></div>
-					<?php } ?>
-				</div>
+				<div class="pathMenuHome"><img src="app/img/back.svg"></div>
+				<div><a href="index.php?ctrl=forum"><?= Txt::trad("FORUM_forumRoot") ?></a></div>
+				<?php if($curSubject->addContentRight()){ ?>
+					<div class="pathMenuAdd" <?= Txt::tooltip("FORUM_addMessage") ?> onclick="lightboxOpen('<?= MdlForumMessage::getUrlNew() ?>');"><img src="app/img/addBlue.svg"></div>
+				<?php } ?>
+			</div>
 		<?php } ?>
 
 
@@ -82,7 +83,7 @@ ready(function(){
 				}
 			}
 		?>
-			<?= $tmpSubject->objContainer() ?>
+			<?= $tmpSubject->divContainer() ?>
 				<div class="objContainerTab <?= $tmpSubject->alreadyConsulted()==false?'linkSelect':null ?>" <?= $subjectLink ?>>
 					<div class="vTitle"><?= $tmpSubject->title ?></div>
 					<div class="vDescription"><?= $tmpSubject->description ?></div>
@@ -108,7 +109,7 @@ ready(function(){
 			foreach($curSubject->messageList() as $tmpMessage){
 				$objMessageParent=(!empty($tmpMessage->_idMessageParent))  ?  Ctrl::getObj("forumMessage",$tmpMessage->_idMessageParent)  :  null;
 			?>
-				<?= $tmpMessage->objContainer("vMessages") ?>
+				<?= $tmpMessage->divContainer("vMessages") ?>
 					<div class="objContainerTab">
 						<!--MESSAGE PARENT : CITATION-->
 						<?php if(!empty($objMessageParent)){ ?>

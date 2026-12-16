@@ -21,7 +21,7 @@ class MdlCalendar extends MdlObject
 	protected static $_hasAccessRight=true;
 	public static $requiredFields=["title"];
 	public static $searchFields=["title","description"];
-	public static $isUserDelete=false;
+	public static $adminDeleteRight=false;
 	//Valeurs en cache
 	private static $_readableCalendars=null;
 	private static $_affectationCalendars=null;
@@ -52,8 +52,8 @@ class MdlCalendar extends MdlObject
 	 ********************************************************************************************************/
 	public function deleteRight()
 	{
-		//Droit lambda pour les agendas de ressource ou agendas perso via "MdlUser::delete()" (admin general)
-		return ($this->type!="user" || $this::$isUserDelete==true)  ?  parent::deleteRight()  :  false;
+		//Récupère le droit : agendas de ressource ou suppression par l'admin général d'un user et son agenda perso
+		return ($this->type!="user" || $this::$adminDeleteRight==true)  ?  parent::deleteRight()  :  false;
 	}
 
 	/********************************************************************************************************
@@ -102,7 +102,7 @@ class MdlCalendar extends MdlObject
 		////	"Importer les événements au format Ical"
 		if($this->editContentRight()){
 			$options["objOptions"][]=[
-				"actionJs"=>"lightboxOpen('?ctrl=calendar&action=importEvents&typeId=".$this->typeId."')",
+				"actionJs"=>"lightboxOpen('index.php?ctrl=calendar&action=importEvents&typeId=".$this->typeId."')",
 				"iconSrc"=>"exchange.svg",
 				"label"=>Txt::trad("CALENDAR_importIcal")
 			];

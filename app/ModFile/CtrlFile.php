@@ -51,7 +51,7 @@ class CtrlFile extends Ctrl
 			////	Fichier image
 			if(File::isType("editorImage",$tmpFile->name) && $tmpFile->hasTumb()){
 				list($imgWidth,$imgHeight)=getimagesize($tmpFile->filePath());
-				$tmpFile->iconTooltip.='<br>'.$imgWidth.' x '.$imgHeight.' '.Txt::trad("pixels");	//Ajoute la résolution de l'image
+				$tmpFile->iconTooltip.='<hr>'.$imgWidth.' x '.$imgHeight.' '.Txt::trad("pixels");	//Ajoute la résolution de l'image
 				$tmpFile->iconClass=($imgWidth>$imgHeight) ? 'thumbLandscape' : 'thumbPortrait';	//"iconClass" en fonction de l'orientation
 			}
 			////	Ajoute le fichier
@@ -240,7 +240,7 @@ class CtrlFile extends Ctrl
 					$tmpDatasFolderSize+=$tmpFile["size"];
 					////	Prepare la notif mail (Affiche le nom des 15 premiers fichiers ..puis le nombre de fichiers restant)
 					if(count($notifFilesLabel)<15)		{$notifFilesLabel[]=$tmpObj->name;}
-					elseif(count($notifFilesLabel)==15)	{$notifFilesLabel[]="... + ".(count($newFiles)-15)." ".Txt::trad("OBJ_file")."s";}
+					elseif(count($notifFilesLabel)==15)	{$notifFilesLabel[]="... + ".(count($newFiles)-15)." ".Txt::trad("OBJ_LABEL_file")."s";}
 					////	Joint le fichier à la notif (limite à 20 fichiers)
 					if(Req::isParam("notifMailAddFiles") && count($notifFiles)<=20)  {$notifFiles[]=array("path"=>$tmpObj->filePath(),"name"=>$tmpObj->name);}
 				}

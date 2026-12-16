@@ -1,5 +1,4 @@
 <script>
-////	INIT
 ready(function(){
 	////	INIT LE FORMULAIRE (périodicité / contentVisible / important)
 	$("select[name='periodType']").val("<?= $curObj->periodType ?>");
@@ -88,7 +87,9 @@ ready(function(){
 });
 
 
-////	PÉRIODICITÉ : AFFICHAGE & DETAILS
+/************************************************************************************************************
+ *	PÉRIODICITÉ : AFFICHAGE & DETAILS
+ ************************************************************************************************************/
 function displayPeriodType()
 {
 	//Réinitialise les options de périodicité & Affiche au besoin l'options sélectionnée
@@ -103,7 +104,9 @@ function displayPeriodType()
 	if($("[name='periodType']").val()=="month" && $("[name*='periodValues_month']:checked").length==0)  {$("input[name*='periodValues_month']").prop("checked","true");}
 }
 
-////	CRÉNEAUX HORAIRES OCCUPÉS SUR LES AGENDAS SÉLECTIONNÉS
+/************************************************************************************************************
+ *	CRÉNEAUX HORAIRES OCCUPÉS SUR LES AGENDAS SÉLECTIONNÉS
+ ************************************************************************************************************/
 function timeSlotBusy()
 {
 	const timeout=(performance.now()>2000) ? 500 : 1;//Page chargée il y a moins de 3sec?
@@ -124,7 +127,9 @@ function timeSlotBusy()
 	}, timeout);
 }
 
-////	Controle spécifique (cf. "VueObjMenuEdit.php")
+/************************************************************************************************************
+ *	CONTROLE SPÉCIFIQUE (cf. "VueObjMenuEdit.php")
+ ************************************************************************************************************/
 function formControl()
 {
 	return new Promise((resolve)=>{
@@ -139,26 +144,25 @@ function formControl()
 
 <style>
 /*GENERAL*/
-#bodyLightbox						{max-width:850px;}
-.vEvtOptionInline					{display:inline-block; margin-top:20px; margin-right:20px; line-height:35px;}/*line-height: #allDayCheckbox + #visioUrlAdd*/
+#bodyLightbox						{max-width:900px;}
+.vEvtOptionInline					{display:inline-block; margin:20px 30px 0px 0px; line-height:30px;}/*line-height: #allDayCheckbox + #visioUrlAdd*/
 .beginEndLabel						{display:none;}
 #beginEndSeparator					{display:inline-block;}
 #guestMenu							{text-align:center;}
 input[name='guestMail']				{margin-left:20px;}
-input[name='location']				{width:370px;}
+input[name='location']				{width:300px;}
+.vOptionSeparator					{margin-block:5px; visibility:hidden;}/*surcharge <hr>*/
 <?= Ctrl::$curUser->isGuest() ? '.vEvtGuestHide {display:none;}' : null ?>
+#visioUrlInput													{width:300px;}
+<?= empty($curObj->visioUrl)?'#visioInputs':'#visioUrlAdd' ?>	{display:none;}/*masque l'input de la visio OU "Ajouter une visio"*/
 
 /*PÉRIODICITÉ*/
-#periodFieldset									 	{display:none; margin-block:15px;}/*surcharge le margin-top du fieldset*/
+#periodFieldset									 	{display:none; margin-block:25px;}/*surcharge le margin-top du fieldset*/
 #periodFieldset>div									{margin-bottom:20px; line-height:30px;}/*blocks principaux*/
 .vPeriodCheckboxDays								{display:inline-block; width:13%;}
 .vPeriodCheckboxMonths								{display:inline-block; width:15%;}
 .vPeriodDateExceptionsInput							{display:inline-block; margin:0px 10px;}
 .vPeriodDateExceptionsInput:has(input[value=''])	{display:none;}
-
-/*VISIOCONFERENCE*/
-#visioUrlInput													{width:270px;}
-<?= empty($curObj->visioUrl)?'#visioInputs':'#visioUrlAdd' ?>	{display:none;}/*masque l'input de la visio OU "Ajouter une visio"*/
 
 /*AFFECTATION AUX AGENDAS*/
 #calAffectationsOverflow							{max-height:140px; overflow-y:auto;}/*5 lignes d'agendas maximum*/
@@ -190,13 +194,15 @@ input[name='location']				{width:370px;}
 	.vCalAffectation label							{line-height:26px;}
 	.vCalAffectation .vCalPropose					{display:none;}
 	#timeSlotBusy table td:first-child				{min-width:100px; vertical-align:top; padding-right:20px;}
+	input[name='location']							{width:300px;}
 }
 </style>
 
 
 <form action="index.php" method="post" id="mainForm" enctype="multipart/form-data">
-	<!--TITRE MOBILE-->
+	<!--TITRE DE LIGHTBOX-->
 	<?= $curObj->lightboxTitle("CALENDAR_addEvt") ?>
+
 
 	<!--TITRE / DESCRIPTION-->
 	<input type="text" name="title" value="<?= $curObj->title ?>" class="inputTitleName" placeholder="<?= Txt::trad("title") ?>">
@@ -219,15 +225,27 @@ input[name='location']				{width:370px;}
 		<label for="allDayCheckbox"><?= Txt::trad("CALENDAR_allDay") ?> <img src="app/img/calendar/allDay.svg"></label>
 	</div>
 
+
+	<!--SEPARATEUR D'OPTIONS-->
+	<hr class="vOptionSeparator">
+
+
 	<!--CATEGORIE DE L'EVT-->
 	<div class="vEvtOptionInline">
 		<?= MdlCalendarCategory::selectInput($curObj->_idCat) ?>
 	</div>
 
+	<!--ADRESSE-->
+	<div class="vEvtOptionInline">
+		<img src="app/img/map.svg">
+		<input type="text" name="location" value="<?= $curObj->location ?>" placeholder="<?= Txt::trad("adress") ?>" <?= Txt::tooltip("adress") ?> >
+	</div>
+
 	<!--PERIODICITE : SELECT TYPE-->
 	<div class="vEvtOptionInline vEvtGuestHide">
+		<img src="app/img/repeat.svg">
 		<select name="periodType">
-			<option value=""><?= Txt::trad("CALENDAR_noRepeat") ?></option>
+			<option value=""><?= Txt::trad("CALENDAR_noRepeat") ?> :</option>
 			<option value="weekDay"><?= Txt::trad("CALENDAR_period_weekDay") ?></option>
 			<option value="month"><?= Txt::trad("CALENDAR_period_month") ?></option>
 			<option value="year"><?= Txt::trad("CALENDAR_period_year") ?></option>
@@ -236,7 +254,7 @@ input[name='location']				{width:370px;}
 	<!--PERIODICITE : DETAILS-->
 	<fieldset id="periodFieldset" class="vEvtGuestHide">
 		<!--DETAIL DES PERIODICITES MOIS/ANNEE (ex: "le 22 du mois")-->
-		<legend><img src="app/img/cycle.svg"> <span id="periodLegend"></span></legend>
+		<legend><img src="app/img/repeat.svg"> <span id="periodLegend"></span></legend>
 		<!--PERIODICITE : JOURS DE LA SEMAINE-->
 		<div id="periodType_weekDay">
 			<?php for($cpt=1; $cpt<=7; $cpt++){ ?>
@@ -257,7 +275,7 @@ input[name='location']				{width:370px;}
 		</div>
 		<!--PERIODICITE : DATES D'EXCEPTION-->
 		<div id="periodDateExceptions">
-			<label id="periodDateExceptionsAdd" <?= Txt::tooltip("add") ?>><img src="app/img/cycleNot.svg"> <?= Txt::trad("CALENDAR_periodDateExceptions") ?> <img src="app/img/addBlue.svg"></label>
+			<label id="periodDateExceptionsAdd" <?= Txt::tooltip("add") ?>><img src="app/img/repeatNot.svg"> <?= Txt::trad("CALENDAR_periodDateExceptions") ?> <img src="app/img/addBlue.svg"></label>
 			<?php for($cpt=0; $cpt<20; $cpt++){ ?>
 			<span class="vPeriodDateExceptionsInput">
 				<img src="app/img/arrowLabel.svg">
@@ -273,18 +291,15 @@ input[name='location']				{width:370px;}
 		</div>
 	</fieldset>
 
+
 	<!--VISIBILITE-->
 	<div class="vEvtOptionInline vEvtGuestHide">
+		<img src="app/img/eye.svg">
 		<select name="contentVisible" <?= Txt::tooltip("CALENDAR_visibilityTooltip") ?>>
-			<option value="public"><?= Txt::trad("CALENDAR_visibilityPublic") ?></option>
+			<option value="public"><?= Txt::trad("CALENDAR_visibilityPublic") ?> :</option>
 			<option value="public_cache"><?= Txt::trad("CALENDAR_visibilityPublicHide") ?></option>
 			<option value="prive"><?= Txt::trad("CALENDAR_visibilityPrivate") ?></option>
 		</select>
-	</div>
-
-	<!--ADRESSE-->
-	<div class="vEvtOptionInline">
-		<input type="text" name="location" value="<?= $curObj->location ?>" placeholder="<?= Txt::trad("adress") ?>" <?= Txt::tooltip("adress") ?> >
 	</div>
 
 	<!--IMPORTANT-->
@@ -306,6 +321,7 @@ input[name='location']				{width:370px;}
 	</div>
 	<?php } ?>
 
+	
 	<!--AFFECTATIONS AUX AGENDAS-->
 	<fieldset id="calAffectations" class="vEvtGuestHide">
 		<legend><?= Txt::trad("CALENDAR_calendarAffectations") ?></legend>

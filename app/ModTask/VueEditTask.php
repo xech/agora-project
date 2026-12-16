@@ -13,8 +13,8 @@ ready(function(){
 <style>
 #bodyLightbox				{max-width:800px;}
 .vTaskOptions				{display:inline-block; margin:20px 15px 0px 0px;}
-.vTaskOptionsButton img		{max-height:18px;}
 #responsiblePersonsBlock	{display:none; margin-top:15px; overflow:auto; max-height:300px;}
+#responsiblePersonsTitle	{text-align:center;}
 
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
@@ -24,7 +24,7 @@ ready(function(){
 
 
 <form action="index.php" method="post" id="mainForm" enctype="multipart/form-data">
-	<!--TITRE MOBILE-->
+	<!--TITRE DE LIGHTBOX-->
 	<?= $curObj->lightboxTitle("TASK_addTask") ?>
 
 	<!--TITRE / DESCRIPTION (EDITOR)-->
@@ -44,10 +44,12 @@ ready(function(){
 	</div>
 
 	<!--"ASSIGNÉ À..."-->
-	<button type="button" class="vTaskOptions vTaskOptionsButton" onclick="$('#responsiblePersonsBlock').slideToggle();">
+	<button type="button" class="vTaskOptions" onclick="$('#responsiblePersonsBlock').slideToggle();">
 		<img src="app/img/users.svg"> <?= Txt::trad("TASK_assignedTo") ?>...
 	</button>
 	<fieldset id="responsiblePersonsBlock">
+		<div id="responsiblePersonsTitle"><img src="app/img/users.svg"> <?= Txt::trad("TASK_assignedTo") ?></div>
+		<hr>
 		<!--USERS DE L'ESPACE-->
 		<?php
 		foreach(Ctrl::$curSpace->getUsers() as $tmpUser){

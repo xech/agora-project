@@ -31,7 +31,7 @@ hr:last-of-type					{display:none;}
 	<!--PERIODICITE-->
 	<?php if(!empty($labelPeriod)){ ?>
 		<div class="vEvtDetail">
-			<div class="vEvtDetailIcon"><img src="app/img/cycle.svg"></div>
+			<div class="vEvtDetailIcon"><img src="app/img/repeat.svg"></div>
 			<div><?= $labelPeriod ?></div>
 		</div><hr>
 	<?php } ?>
@@ -61,9 +61,9 @@ hr:last-of-type					{display:none;}
 
 	<!--VISIBILITE SPECIALE-->
 	<?php if(!empty($contentVisibility)){ ?>
-		<div class="vEvtDetail">
+		<div class="vEvtDetail" <?= Txt::tooltip("CALENDAR_visibilityTooltip") ?>>
 			<div class="vEvtDetailIcon"><img src="app/img/eyeHide.svg"></div>
-			<div><?= Txt::trad("CALENDAR_visibilityTooltip")." : ".$contentVisibility ?></div>
+			<div><?= Txt::trad($contentVisibility) ?></div>
 		</div><hr>
 	<?php } ?>
 
@@ -71,7 +71,19 @@ hr:last-of-type					{display:none;}
 	<?php if(!empty($curObj->visioUrl)){ ?>
 		<div class="vEvtDetail">
 			<div class="vEvtDetailIcon"><img src="app/img/visio.svg"></div>
-			<div><a href="index.php?ctrl=misc&action=LaunchVisio&visioURL=<?= urlencode($curObj->visioUrl) ?>" class="lightboxOpenHref"><?= Txt::trad("VISIO_launchFromEvent") ?></a></div>
+			<div>
+				<a href="index.php?ctrl=misc&action=LaunchVisio&visioURL=<?= urlencode($curObj->visioUrl) ?>" class="lightboxOpenHref"><?= Txt::trad("VISIO_launchFromEvent") ?></a>
+			</div>
+		</div><hr>
+	<?php } ?>
+
+	<!--ADRESSE-->
+		<?php if(!empty($curObj->location)){ ?>
+		<div class="vEvtDetail">
+			<div class="vEvtDetailIcon"><img src="app/img/map.svg"></div>
+			<div>
+				<a onclick="lightboxOpen('index.php?ctrl=misc&action=MapLocation&objectsTypeId[<?= $curObj::objectType ?>]=<?= $curObj->_id ?>')" <?= Txt::tooltip("mapLocation") ?>><?= $curObj->location ?></a>
+			</div>
 		</div><hr>
 	<?php } ?>
 

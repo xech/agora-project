@@ -122,7 +122,7 @@ class CtrlCalendar extends Ctrl
 				$evtListDay=MdlCalendar::dayEvtList($tmpCal->evtListDisplayed,$tmpDay["dayTimeBegin"],$tmpDay["dayTimeEnd"]);					//Récupère uniquement les evts du jour
 				foreach($evtListDay as $tmpEvt){																								//Parcourt chaque événement du jour :
 					if(!empty($tmpEvt->important))	{$tmpEvt->title.='<img src="app/img/important.svg">';}										//Evt important
-					if(!empty($tmpEvt->periodType))	{$tmpEvt->title.='<img src="app/img/cycle.svg">';}											//Evt periodique/répété
+					if(!empty($tmpEvt->periodType))	{$tmpEvt->title.='<img src="app/img/repeat.svg">';}											//Evt periodique/répété
 					$tmpEvt->tooltip=$tmpEvt->title.'<br>'.$tmpEvt->dateLabel();																//Tooltip avec title et date détaillée
 					$tmpEvt->contextMenuOptions=["launcherPosition"=>"float", "_idCal"=>$tmpCal->_id, "evtDeleteTime"=>$tmpEvt->timeBegin];	//Options du menu contextuel
 					$tmpCal->evtListDays[$dayYmd][]=$tmpEvt;																					//Ajoute l'evt à la liste !
@@ -148,7 +148,7 @@ class CtrlCalendar extends Ctrl
 				foreach($evtPropositions as $tmpEvt){
 					if($tmpEvt->evtIsPast(time()-5184000))  {$tmpEvt->affectationDelete($tmpCal->_id);}	//Supprime la proposition si > 60 jours
 					else{																				//Ajoute la proposition d'evt avec les détails pour la confirmation
-						$evtPropLabel=$tmpEvt->title.'<hr>'.$tmpEvt->dateLabel().'<hr>'.ucfirst(Txt::trad("OBJ_calendar")).' : '.$tmpCal->title;			//Titre/Date de l'evt + Agenda
+						$evtPropLabel=$tmpEvt->title.'<hr>'.$tmpEvt->dateLabel().'<hr>'.ucfirst(Txt::trad("OBJ_LABEL_calendar")).' : '.$tmpCal->title;		//Titre/Date de l'evt + Agenda
 						$evtPropDetails=$evtPropLabel.'<hr>'.Txt::trad("CALENDAR_evtProposedBy").' '.$tmpEvt->autorDate(true);								//Idem + Auteur de l'evt
 						if($tmpEvt->description)  {$evtPropDetails.="<hr>".ucfirst(Txt::trad("description"))." : ".Txt::reduce($tmpEvt->description);}		//Idem + Description
 						$vDatas["evtPropositions"][]=["_idEvt"=>$tmpEvt->_id, "_idCal"=>$tmpCal->_id, "evtPropLabel"=>$evtPropLabel, "evtPropDetails"=>$evtPropDetails];												
@@ -258,7 +258,7 @@ class CtrlCalendar extends Ctrl
 	
 		////	VALIDE LE FORMULAIRE
 		if(Tool::formControl()){
-			////	EDITE LES PRINCIPAUX CHAMPS DE L'ÉVÉNEMENT (date, périodicité, etc)
+			////	PREPARE L'ENREGISTREMENT DES PRINCIPAUX CHAMPS : DATE, PÉRIODICITÉ, ETC
 			$dateBegin=Txt::formatDate(Req::param("dateBegin")." ".Req::param("timeBegin"), "inputDatetime", "dbDatetime");
 			$dateEnd  =Txt::formatDate(Req::param("dateEnd")." ".Req::param("timeEnd"), "inputDatetime", "dbDatetime");
 			$periodDateEnd=$periodValues=$periodDateExceptions=null;
@@ -270,29 +270,33 @@ class CtrlCalendar extends Ctrl
 					foreach(Req::param("periodDateExceptions") as $tmpDay)  {$periodDateExceptions[]=Txt::formatDate($tmpDay,"inputDate","dbDate");}
 				}
 			}
-			////	Enregistre l'objet  &  Notif pour les invités ("Proposition examiné par un admin")
+			////	ENREGISTRE L'EVT
+			$isNew=$curObj->isNew();//Nouvel objet : avant editRecord() et le nouvel _id
 			$curObj=$curObj->editRecord("title=".Db::param("title").", description=".Db::param("description").", dateBegin=".Db::format($dateBegin).", dateEnd=".Db::format($dateEnd).", allDay=".Db::param("allDay").", location=".Db::param("location").", _idCat=".Db::param("_idCat").", important=".Db::param("important").", contentVisible=".Db::param("contentVisible").", visioUrl=".Db::param("visioUrl").", periodType=".Db::param("periodType").", periodValues=".Db::format($periodValues).", periodDateEnd=".Db::format($periodDateEnd).", periodDateExceptions=".Db::formatTab2txt($periodDateExceptions));
-			if(Ctrl::$curUser->isGuest() && Req::isParam("guest"))  {Ctrl::notify("EDIT_guestElementRegistered");}
+			////	NOTIF POUR LES INVITÉS ("Proposition examiné par un admin")
+			if(Ctrl::$curUser->isGuest() && Req::isParam("guest"))
+				{Ctrl::notify("EDIT_guestElementRegistered");}
 			////	MODIF D'EVT : RÉINITIALISE LES AFFECTATIONS AUX AGENDAS
-			$alreadyConfirmedCals=[];
-			if($curObj->isNewRecord()==false){
-				foreach(MdlCalendar::affectationCalendars() as $tmpCal){												//Agendas dispos pour les affectations
-					if($curObj->isAffectedCalendar($tmpCal,true))	{$alreadyConfirmedCals[]=$tmpCal->_id;}				//Incrémente la liste des affectations confirmées (cf. agendas en lecture avec proposition confirmée)
+			$confirmedCalsRenew=[];
+			if($isNew==false){
+				foreach(MdlCalendar::affectationCalendars() as $tmpCal){												//Agendas pouvant être affecté à l'evt
+					if($curObj->isAffectedCalendar($tmpCal,true))	{$confirmedCalsRenew[]=$tmpCal->_id;}				//Incrémente les affectations déjà confirmées (agendas en lecture avec proposition confirmée)
 					if($curObj->isAffectedCalendar($tmpCal))		{$curObj->affectationDelete($tmpCal->_id,true);}	//Supprime l'affectation (Confirmation/Proposition)
 				}
 			}
-			////	(RE)ATTRIBUE LES AFFECTATIONS AUX AGENDAS
+			////	RE-ATTRIBUE LES AFFECTATIONS AUX AGENDAS
 			$affectedUserIds=[];
-			foreach(Req::param("affectationCalendars") as $tmpId){
-				$tmpCal=Ctrl::getObj("calendar",$tmpId);																											//Récupère l'agenda
-				if(in_array($tmpCal,MdlCalendar::affectationCalendars())){																							//Verif si l'evt peut être affecté à l'agenda
-					$proposeOptionChecked=(Req::isParam("proposeCalendars") && in_array($tmpId,Req::param("proposeCalendars")));						//Option de proposition cochée
-					$isConfirmed=($proposeOptionChecked==false && ($tmpCal->addContentRight() || in_array($tmpId,$alreadyConfirmedCals)));							//Verif si l'evt est confirmé
+			foreach(Req::param("affectationCalendars") as $_idCal){
+				$tmpCal=Ctrl::getObj("calendar",$_idCal);																											//Récupère l'agenda
+				if(in_array($tmpCal,MdlCalendar::affectationCalendars())){																							//Verif si l'agenda peut être affecté à l'evt
+					$isProposed=(Req::isParam("proposeCalendars") && in_array($_idCal,Req::param("proposeCalendars")));												//Verif si l'evt est proposé
+					$isConfirmed=($isProposed==false && ($tmpCal->addContentRight() || in_array($_idCal,$confirmedCalsRenew)));										//Verif si l'evt est confirmé (ou re-confirmé)
 					Db::query("INSERT INTO ap_calendarEventAffectation SET _idEvt=".$curObj->_id.", _idCal=".$tmpCal->_id.", confirmed=".Db::format($isConfirmed));	//Affectation à l'agenda
-					if($isConfirmed==false && $tmpCal->propositionNotify==true)  {$affectedUserIds=array_merge($affectedUserIds,$tmpCal->affectedUserIds(true));}	//Notif d'une proposition pour les proprios de l'agenda
+					if($isConfirmed==false && $tmpCal->propositionNotify==true)																						//Notif d'une proposition : proprios de l'agenda
+						{$affectedUserIds=array_merge($affectedUserIds,$tmpCal->affectedUserIds(true));}
 				}
 			}
-			////	NOTIFIE PAR MAIL LA PROPOSITION D'EVT (GESTIONNAIRES/AUTEUR DES AGENDAS CONCERNES)
+			////	NOTIFIE PAR MAIL LA PROPOSITION D'EVT : PROPRIOS DES AGENDAS CONCERNES
 			if(!empty($affectedUserIds)){
 				$evtTitleDate=$curObj->title." : ".$curObj->dateLabel();
 				$mailSubject=Txt::trad("CALENDAR_propositionEmailSubject")." ".$curObj->autorLabel();
@@ -349,8 +353,8 @@ class CtrlCalendar extends Ctrl
 			$timeSlotEnd  =Txt::formatDate(Req::param("dateTimeEnd"),"inputDatetime","time")-1;		//Idem
 			$timeSlotDayBegin=strtotime(date("Y-m-d 00:00:00",$timeSlotBegin));						//Début/fin du jour du timeSlot (récupère ainsi les récurrences)
 			$timeSlotDayEnd=strtotime(date("Y-m-d 23:59:59",$timeSlotEnd));							//Idem
-			foreach(Req::param("calendarIds") as $calId){											//Parcourt les agendas sélectionnés (sans "getCurObjects()", sinon on récupère pas les agendas pour "proposition")
-				$tmpCal=self::getObj("calendar", $calId);											//Récupère l'agenda
+			foreach(Req::param("calendarIds") as $_idCal){											//Parcourt les agendas sélectionnés (sans "getCurObjects()", sinon on récupère pas les agendas pour "proposition")
+				$tmpCal=self::getObj("calendar", $_idCal);											//Récupère l'agenda
 				$timeSlotBusyCal=null;																//Init le TimeSlotBusy de l'agenda
 				foreach($tmpCal->evtList($timeSlotDayBegin, $timeSlotDayEnd, 0) as $tmpEvt){		//Evts sur le jour du timeSlot, avec les evts répétés ($accessRightMin=0)
 					if(MdlCalendar::evtInPeriod($tmpEvt,$timeSlotBegin,$timeSlotEnd) && $tmpEvt->_id!=Req::param("_evtId")){	//Vérif si l'evt s'il est sur le timeSlot (sauf celui en cours d'édition : cf. modif d'evt)
@@ -392,7 +396,7 @@ class CtrlCalendar extends Ctrl
 				$mailSubject=Req::isParam("isConfirmed")  ?  Txt::trad("CALENDAR_evtProposeConfirmedMail")." ".Ctrl::$curUser->getLabel()  :  Txt::trad("CALENDAR_evtProposeDeclinedMail");
 				$mailMessage=$mailSubject." : <br><br>".
 							 $curEvt->title." : ".$curEvt->dateLabel()."<br><br>".
-							 ucfirst(Txt::trad("OBJ_calendar"))." : ".$curCal->title;
+							 ucfirst(Txt::trad("OBJ_LABEL_calendar"))." : ".$curCal->title;
 				Tool::sendMail($notifMail, $mailSubject, $mailMessage, ["noNotify"]);
 			}
 		}
@@ -407,8 +411,8 @@ class CtrlCalendar extends Ctrl
 		$curObj->readControl();
 		$vDatas["curObj"]=$curObj;						//Récup l'evt
 		$vDatas["labelPeriod"]=$curObj->periodLabel();	//Périodicité de l'événement
-		if($curObj->contentVisible=="prive")				{$vDatas["contentVisibility"]=Txt::trad("CALENDAR_visibilityPrivate");}		//Visibilité privée
-		elseif($curObj->contentVisible=="public_cache")		{$vDatas["contentVisibility"]=Txt::trad("CALENDAR_visibilityPublicHide");}	//Public détails masqués
+		if($curObj->contentVisible=="prive")				{$vDatas["contentVisibility"]=Txt::trad("CALENDAR_visibilityPrivate");}		//Affichage privée
+		elseif($curObj->contentVisible=="public_cache")		{$vDatas["contentVisibility"]=Txt::trad("CALENDAR_visibilityPublicHide");}	//Affichage de la plage horaire
 		static::displayPage("VueCalendarEvent.php",$vDatas);	//Affiche lapage
 	}
 
@@ -418,8 +422,8 @@ class CtrlCalendar extends Ctrl
 	public static function actionImportEvents()
 	{
 		////	Init
-		$objCalendar=Ctrl::getCurObj();
-		if($objCalendar->editContentRight()==false)  {Ctrl::noAccessExit();}
+		$calendar=Ctrl::getCurObj();
+		if($calendar->editContentRight()==false)  {Ctrl::noAccessExit();}
 		$vDatas=[];
 		////	VALIDE LE FORMULAIRE (sélection du fichier ou des evts à importer)
 		if(Tool::formControl()){
@@ -474,7 +478,7 @@ class CtrlCalendar extends Ctrl
 								}
 							}
 							//// Verif si l'evt est dejà present en Bdd
-							$tmpEvt["isPresent"]=(Db::getVal("SELECT count(*) FROM ap_calendarEvent T1, ap_calendarEventAffectation T2 WHERE T1._id=T2._idEvt AND T2._idCal=".$objCalendar->_id." AND T1.title=".Db::format($tmpEvt["db_title"])." AND T1.dateBegin=".Db::format($tmpEvt["db_dateBegin"])." AND T1.dateEnd=".Db::format($tmpEvt["db_dateEnd"])) > 0);
+							$tmpEvt["isPresent"]=(Db::getVal("SELECT count(*) FROM ap_calendarEvent T1, ap_calendarEventAffectation T2 WHERE T1._id=T2._idEvt AND T2._idCal=".$calendar->_id." AND T1.title=".Db::format($tmpEvt["db_title"])." AND T1.dateBegin=".Db::format($tmpEvt["db_dateBegin"])." AND T1.dateEnd=".Db::format($tmpEvt["db_dateEnd"])) > 0);
 							//// Ajoute l'evt à la liste
 							$vDatas["eventList"][$tmpEvt["UID"]]=$tmpEvt;
 						}
@@ -490,7 +494,7 @@ class CtrlCalendar extends Ctrl
 						$tmpEvt["db_description"]=str_replace('\n','<br>',$tmpEvt["db_description"]);
 						$curObj=$curObj->editRecord("title=".Db::format($tmpEvt["db_title"]).", description=".Db::format($tmpEvt["db_description"]).", dateBegin=".Db::format($tmpEvt["db_dateBegin"]).", dateEnd=".Db::format($tmpEvt["db_dateEnd"]).", periodType=".Db::format($tmpEvt["db_periodType"]).", periodValues=".Db::format($tmpEvt["db_periodValues"]).", periodDateEnd=".Db::format($tmpEvt["db_periodDateEnd"]));
 						//Affecte à l'agenda courant
-						Db::query("INSERT INTO ap_calendarEventAffectation SET _idEvt=".$curObj->_id.", _idCal=".$objCalendar->_id.", confirmed=1");
+						Db::query("INSERT INTO ap_calendarEventAffectation SET _idEvt=".$curObj->_id.", _idCal=".$calendar->_id.", confirmed=1");
 					}
 				}
 				//// Ferme la page
@@ -506,39 +510,40 @@ class CtrlCalendar extends Ctrl
 	 ********************************************************************************************************/
 	public static function actionExportEvents()
 	{
-		$objCalendar=Ctrl::getCurObj();
-		$objCalendar->readControl();
-		self::getIcal($objCalendar);
+		$calendar=Ctrl::getCurObj();
+		$calendar->readControl();
+		self::getIcal($calendar);
 	}
 
 	/********************************************************************************************************
 	 * EXPORT .ICAL :
-	 * Tester affichage Thunderbird / Outlook / G. Calendar  (tester https://icalendar.org/validator.html)
+	 * Tester affichage Thunderbird / Outlook / G. Calendar  (tester sur https://icalendar.org)
 	 ********************************************************************************************************/
 	public static function getIcal($curObj, $tmpFile=false)
 	{
-		////	Retour à la Ligne
-		$RL="\r\n";
-		////	Evenement spécifié : récupère l'agenda principal
+		////	EVENEMENT SPÉCIFIÉ : RÉCUPÈRE L'AGENDA PARENT/PRINCIPAL
 		if($curObj::objectType=="calendarEvent"){
-			$eventList=[$curObj];
-			$objCalendar=$curObj->containerObj();
+			$evtList=[$curObj];
+			$calendar=$curObj->containerObj();
 		}
-		////	Agenda spécifié : récupère ses événements
+		////	AGENDA SPÉCIFIÉ : RÉCUPÈRE SES ÉVÉNEMENTS
 		elseif($curObj::objectType=="calendar"){
-			$timePeriodBegin=time()-TIME_1YEAR;
-			$eventList=$curObj->evtList($timePeriodBegin, null, 1);//$timePeriodBegin=1an, $timePeriodEnd=null, $accessRightMin=1
-			$objCalendar=$curObj;
+			$timePeriodBegin=time() - TIME_1YEAR;							//Début : year -1
+			$timePeriodEnd  =time() + (TIME_1YEAR * 5);						//Fin : year +5
+			$evtList=$curObj->evtList($timePeriodBegin, $timePeriodEnd, 1);	//Accès en lecture ou+
+			$calendar=$curObj;
 		}
 
-		////	Fichier Ical avec les événements
-		if(!empty($eventList)){
-			////	Label de l'agenda
-			if(!is_object($objCalendar))  {$icalName=null;}
+		////	FICHIER ICAL AVEC LES ÉVÉNEMENTS
+		if(!empty($evtList)){
+			////	INIT
+			$RL="\r\n";
+			$evtIcalList=[];
+			////	LABEL DE L'AGENDA
+			if(!is_object($calendar))  {$icalName=null;}
 			else{
-				$icalName = 'NAME:'.Txt::clean($objCalendar->title).$RL.
-							'DESCRIPTION:'.Txt::clean($objCalendar->description).$RL.
-							'X-WR-CALNAME:'.Txt::clean($objCalendar->title).$RL;
+				$icalName='NAME:'.Txt::clean($calendar->title).$RL.
+						  'DESCRIPTION:'.Txt::clean($calendar->description).$RL;
 			}
 			////	DEBUT DU ICAL
 			$ICAL = 'BEGIN:VCALENDAR'.$RL.
@@ -547,34 +552,46 @@ class CtrlCalendar extends Ctrl
 					'CALSCALE:GREGORIAN'.$RL.
 					'METHOD:PUBLISH'.$RL.
 					$icalName.
-					'X-WR-TIMEZONE:'.self::$curTimezone.$RL.
 					'BEGIN:VTIMEZONE'.$RL.
 					'TZID:'.self::$curTimezone.$RL.
-					"BEGIN:STANDARD".$RL.
-					"DTSTART:19981025T020000".$RL.
-					"TZOFFSETFROM:".self::icalHour().$RL.
-					"TZOFFSETTO:".self::icalHour(1).$RL.
-					"TZNAME:EST".$RL.
+					"BEGIN:STANDARD".$RL.//heure d'hiver en octobre
+					"DTSTART:19701025T030000".$RL.
+					"TZOFFSETFROM:".self::icalHour(1).$RL.
+					"TZOFFSETTO:".self::icalHour(0).$RL.
+					"TZNAME:CET".$RL.
+					"RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU".$RL.
 					"END:STANDARD".$RL.
-					"BEGIN:DAYLIGHT".$RL.
-					"DTSTART:19990404T020000".$RL.
-					"TZOFFSETFROM:".self::icalHour().$RL.
+					"BEGIN:DAYLIGHT".$RL.//Heure d'été en mars
+					"DTSTART:19700329T020000".$RL.
+					"TZOFFSETFROM:".self::icalHour(0).$RL.
 					"TZOFFSETTO:".self::icalHour(1).$RL.
-					"TZNAME:EDT".$RL.
+					"TZNAME:CEST".$RL.
+					"RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU".$RL.
 					"END:DAYLIGHT".$RL.
 					"END:VTIMEZONE".$RL;
-			////	Liste des evenements
-			foreach($eventList as $tmpEvt){
-				//// DEBUT DU VEVENT (UID: idem old 'md5Id()')
+			////	LISTE DES EVENEMENTS
+			foreach($evtList as $tmpEvt){
+				//// AJOUTE L'EVT UNE SEULE FOIS : CF EVT RÉPÉTÉ
+				if(in_array($tmpEvt->_id,$evtIcalList))	{continue;}
+				else									{$evtIcalList[]=$tmpEvt->_id;}
+				//// DEBUT/FIN DE L'EVT ("allDay"?)
+				if(!empty($tmpEvt->allDay)){
+					$DTSTART='VALUE=DATE:'.date("Ymd",strtotime($tmpEvt->dateBegin));		//Ex: 20301231
+					$DTEND  ='VALUE=DATE:'.date("Ymd",strtotime($tmpEvt->dateEnd)+86400);	//Ex: 20310101
+				}else{
+					$DTSTART='TZID='.self::icalDate($tmpEvt->dateBegin,true);
+					$DTEND  ='TZID='.self::icalDate($tmpEvt->dateEnd,true);
+				}
+				//// DETAILS DE L'EVT
 				$ICAL.= 'BEGIN:VEVENT'.$RL.
-						'UID:'.md5($tmpEvt->_id.$tmpEvt->dateCrea.$tmpEvt->_idUser).$RL.
+						'UID:'.md5($tmpEvt->_id.$tmpEvt->dateCrea.$tmpEvt->_idUser).$RL.//Idem old md5Id()
 						'SEQUENCE:0'.$RL.
 						'STATUS:CONFIRMED'.$RL.
 						"CREATED:".self::icalDate($tmpEvt->dateCrea).$RL.
 						"LAST-MODIFIED:".self::icalDate($tmpEvt->dateModif ? $tmpEvt->dateModif : $tmpEvt->dateCrea).$RL.
 						"DTSTAMP:".self::icalDate(date("Y-m-d H:i:s")).$RL.
-						'DTSTART;TZID='.self::icalDate($tmpEvt->dateBegin,true).$RL.
-						'DTEND;TZID='.self::icalDate($tmpEvt->dateEnd,true).$RL.
+						'DTSTART;'.$DTSTART.$RL.
+						'DTEND;'.$DTEND.$RL.
 						'SUMMARY:'.Txt::clean($tmpEvt->title,"min").$RL;
 				//// DESCRIPTION
 				if(!empty($tmpEvt->description)){
@@ -592,26 +609,26 @@ class CtrlCalendar extends Ctrl
 					$calendarCategory=Ctrl::getObj("calendarCategory",$tmpEvt->_idCat);
 					$ICAL.='CATEGORIES:'.$calendarCategory->title.$RL;
 				}
-				//// RRULE (periodType)
+				//// EVT RÉPÉTÉS (periodType)
 				if(!empty($tmpEvt->periodType)){
-					//RRULE principal
-					$RRULE=null;
-					if($tmpEvt->periodType=="year")			{$RRULE='FREQ=YEARLY;INTERVAL=1';}		//Chaque année
-					elseif($tmpEvt->periodType=="month")	{$RRULE='FREQ=MONTHLY;INTERVAL=1';}		//Chaque mois
-					elseif($tmpEvt->periodType=="weekDay" && !empty($tmpEvt->periodValues)){		//Chaque jour de semaine
+					//// Chaque année / mois / jour de semaine
+					$RRULE="";
+					if($tmpEvt->periodType=="year")			{$RRULE='FREQ=YEARLY;INTERVAL=1';}
+					elseif($tmpEvt->periodType=="month")	{$RRULE='FREQ=MONTHLY;INTERVAL=1';}
+					elseif($tmpEvt->periodType=="weekDay" && !empty($tmpEvt->periodValues)){
 						$tmpBYDAY=str_replace([1,2,3,4,5,6,7], ['MO','TU','WE','TH','FR','SA','SU'], Txt::txt2tab($tmpEvt->periodValues));
 						$RRULE='FREQ=WEEKLY;INTERVAL=1;BYDAY='.implode(',',$tmpBYDAY);
 					}
-					//Ajoute un exceptions de périodicité
-					if(!empty($tmpEvt->periodDateExceptions)){
-						$periodDateExceptions=Txt::txt2tab(str_replace('-','',$tmpEvt->periodDateExceptions));//ex: "2024-07-14"=>"20240714"
-						$RRULE.=";EXDATE;VALUE=DATE:".implode(',',$periodDateExceptions).$RL;
+					//// Fin de répétition
+					if(!empty($tmpEvt->periodDateEnd))  {$RRULE.=';UNTIL='.date("Ymd",strtotime($tmpEvt->periodDateEnd));}
+					//// Ajoute la ligne rrule  +  si besoin les dates d'exceptions
+					if(!empty($RRULE)){
+						$ICAL.='RRULE:'.$RRULE.$RL;
+						if(!empty($tmpEvt->periodDateExceptions)){
+							$periodDateExceptions=Txt::txt2tab(str_replace('-','',$tmpEvt->periodDateExceptions));//ex: "2030-12-31"=>"20301231"
+							$ICAL.="EXDATE;VALUE=DATE:".implode(',',$periodDateExceptions).$RL;
+						}
 					}
-					//Ajoute une date de fin
-					if(!empty($tmpEvt->periodDateEnd))
-						{$RRULE.=';UNTIL='.self::icalDate($tmpEvt->periodDateEnd." 23:59:59");}			
-					//Ajoute la ligne RRULE
-					$ICAL.='RRULE:'.$RRULE.$RL;																								
 				}
 				//// FIN DU VEVENT
 				$ICAL.='END:VEVENT'.$RL;
@@ -629,8 +646,8 @@ class CtrlCalendar extends Ctrl
 			}
 			////	Download/Affiche directement le fichier .Ical
 			else{
-				$calendarLabel=(is_object($objCalendar))  ?  Txt::clean($objCalendar->title,"max")  :  null;
-				$icsFilename='Calendar_'.$calendarLabel.'_export-'.date("d-m-Y").'.ics';
+				$calendarLabel=(is_object($calendar))  ?  Txt::clean($calendar->title)  :  null;
+				$icsFilename='Calendar_'.$calendarLabel.'_'.date("Y-m-d").'.ics';
 				header("Content-type: text/calendar; charset=utf-8");
 				header("Content-Disposition: inline; filename=".$icsFilename);
 				echo $ICAL;
@@ -644,23 +661,23 @@ class CtrlCalendar extends Ctrl
 	public static function icalDate($dateTime, $addTimezone=false)
 	{
 		if(!empty($dateTime)){
-			$timestamp=strtotime($dateTime);
+			$timestamp=strtotime($dateTime);									//ex:  2030-12-31 23:59:59  > timestamp
 			$icalDate=date("Ymd",$timestamp).'T'.date("His",$timestamp);		//ex:  20301231T235959
 			if($addTimezone==true)	{return self::$curTimezone.':'.$icalDate;}	//ex:  Europe/Paris:20301231T235959
 			else					{return $icalDate.'Z';}						//ex:  20301231T235959Z
 		}
 	}
-	
+
 	/********************************************************************************************************
 	 * EXPORT .ICAL : FORMATE L'HEURE DE LA TIMEZONE
 	 ********************************************************************************************************/
-	public static function icalHour($hourDiff=0)
+	public static function icalHour($addHour)
 	{
-		$hourTimezone=Tool::$tabTimezones[self::$curTimezone];			//Récupère par exemple "-5:00"
-		$sign=(substr($hourTimezone,0,1)=="-")  ?  '-'  :  '+';			//"-"
-		$hourAbs=intval(str_replace(['-','+',':00'],'',$hourTimezone));	//"5"
-		$hourAbs+=$hourDiff;											//Ajoute X heure à la $hourTimezone de référence
-		if($hourAbs<10)	{$hourAbs="0".$hourAbs;}						//"05"
-		return $sign.$hourAbs."0000";									//Retourne "-050000"
+		$timezone=Tool::$tabTimezones[self::$curTimezone];			//ex:  -5:00 pour NY
+		$sign=(substr($timezone,0,1)=="-")  ?  '-'  :  '+';			//signe - ou +
+		$hourAbs=intval(str_replace(['-','+',':00'],'',$timezone));	//Heure en absolue
+		$hourAbs+=$addHour;											//Ajoute 0/1 heure à $hourTimezone
+		if($hourAbs<10)	{$hourAbs='0'.$hourAbs;}					//ex:  05
+		return $sign.$hourAbs.'00';									//ex:  -0500
 	}
 }

@@ -1,17 +1,15 @@
 
 
 <!--LAUNCHER DU MENU-->
-<span for="objMenuId<?= $curObj->uniqId() ?>" class="menuContextLaunch <?= stristr($launcherPosition,"float")?'menuContextLaunchFloat':null ?>" <?= Txt::tooltip("menuOptions") ?>>
-	<img src="app/img/menuDot.svg" class="<?= $curObj->isRecent()?'menuContextLaunchRecent':null ?>">
+<span for="objMenuId<?= $curObj->uniqId() ?>" class="menuContextLaunch <?= stristr($launcherPosition,"float")?'menuContextFloat':null ?>" <?= Txt::tooltip("menuOptions") ?>>
+	<img src="app/img/menuDot.svg" class="<?= $curObj->isRecent()?'menuContextObjRecent':null ?>">
 	<?= $launcherLabel ?>
 </span>
 
 
 <!--SELECTIONNER : CHECKBOX-->
 <?php if(!empty($isSelectMenu)){ ?>
-	<div class="objSelectBoxDiv">
-		<input type="checkbox" name="objectsTypeId[]" class="objSelectBox" value="<?= $curObj->typeId ?>" id="objCheckboxId<?= $curObj->uniqId() ?>">
-	</div>
+	<input type="checkbox" name="objectsTypeId[]" class="objSelectCheckbox" value="<?= $curObj->typeId ?>" id="objCheckboxId<?= $curObj->uniqId() ?>">
 <?php } ?>
 
 
@@ -99,7 +97,7 @@
 		<?php if($curObj->isRecent()){ ?>
 			<div class="menuLine" <?= Txt::tooltip("objNewTooltip") ?> >
 				<div class="menuContextTxtLeft">&nbsp;</div>
-				<div><?= Txt::trad("objNew") ?> &nbsp;<img src="app/img/clock.svg" class="menuContextLaunchRecent"></div>
+				<div><?= Txt::trad("objNew") ?> &nbsp;<img src="app/img/clock.svg" class="menuContextObjRecent"></div>
 			</div>
 		<?php } ?>
 	<?php } ?>
@@ -160,7 +158,7 @@
 			$commentNb=(int)count($curObj->getUsersComment());
 			$commentTooltip=$commentNb." ".Txt::trad($commentNb>1?"AGORA_usersComments":"AGORA_usersComment")." <br> ".Txt::trad("commentAdd");
 		?>
-			<div id="usersComment_<?= $curObj->typeId ?>" onclick="lightboxOpen('?ctrl=object&action=UsersComment&typeId=<?= $curObj->typeId ?>');" <?= Txt::tooltip($commentTooltip) ?> >
+			<div id="usersComment_<?= $curObj->typeId ?>" onclick="lightboxOpen('index.php?ctrl=object&action=UsersComment&typeId=<?= $curObj->typeId ?>');" <?= Txt::tooltip($commentTooltip) ?> >
 				<span class="circleNb"><?= !empty($commentNb)?$commentNb:null ?></span>
 				<img src="app/img/comment.svg">
 			</div>

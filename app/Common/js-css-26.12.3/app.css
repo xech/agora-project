@@ -8,14 +8,15 @@
 	--bg_page:white;
 	--bg_headerbar:linear-gradient(white,#e8e8e8);
 	--bg_container:white;
-	--bg_fieldset:#fafafa;
-	--bg_select:#dddddd;
-	--bg_input:#fcfcfc;
+	--bg_select:#e8e8e8;
+	--bg_fieldset:#fbfbfb;
+	--bg_input:#f8f8f8;
 	--bg_button:linear-gradient(#fefefe,#f2f2f2);
-	--bg_hr:linear-gradient(90deg,#eeeeee,#dadada,#eeeeee);
-	--box_shadow:0px 10px 15px rgba(0, 0, 0, 0.2);
-	--box_shadow_hover:0px 10px 15px rgba(0, 0, 0, 0.5);
+	--bg_hr:linear-gradient(90deg,#e5e5e5,#d5d5d5,#e5e5e5);
+	--box_shadow:0px 10px 20px rgba(0, 0, 0, 0.3);
+	--box_shadow_hover:0px 10px 20px rgba(0, 0, 0, 0.5);
 	--box_shadow_responsive:0px 0px 2px #888;
+	--box_shadow_responsive_light:0px 5px 5px rgba(0, 0, 0, 0.3);
 	--scrollbar_bg:#eeeeee;
 	--scrollbar_bg_thumb:#888888;
 }
@@ -29,14 +30,15 @@
 		--bg_page:black;
 		--bg_headerbar:linear-gradient(#333333,#111111);
 		--bg_container:#222222;
-		--bg_fieldset:#2a2a2a;
 		--bg_select:#3d3d3d;
-		--bg_input:#2c2c2c;
+		--bg_fieldset:#2c2c2c;
+		--bg_input:#2a2a2a;
 		--bg_button:linear-gradient(#333333,#292929);
 		--bg_hr:linear-gradient(90deg,#444444,#777777,#444444);
 		--box_shadow:0px 10px 20px rgba(0, 0, 0, 0.5);
 		--box_shadow_hover:0px 10px 20px rgba(255, 255, 255, 0.4);
 		--box_shadow_responsive:0px 0px 2px #cccccc;
+		--box_shadow_responsive_light:0px 10px 10px rgba(0, 0, 0, 0.5);
 		--scrollbar_bg:#333333;
 		--scrollbar_bg_thumb:#777777;
 	}
@@ -74,7 +76,7 @@ abbr						{border-bottom: 1px dotted #777; cursor:help;}						/*idem tag <acrony
 }
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
-	html, body				{font-size:18px;}
+	html, body				{font-size:17px;}
 	::-webkit-scrollbar		{width:8px;}
 }
 
@@ -96,7 +98,7 @@ img[src*='addBlue']										{width:30px; height:30px;}						/*icones "plus"*/
 #headerBarContainer, #pageFull, #pageCenter, #menuMobileBg, #menuMobileMain								{max-width:100dvw;}/*100% du width de la page (Dynamique Vue Width : sans scrollbar)*/
 #headerBar, .objContainer, .miscContainer, .menuContext, #messengerMain, .tox-tinymce, .ui-datepicker	{box-shadow:var(--box_shadow); transition:box-shadow 0.3s ease-in-out;}
 .objContainer:hover						 																{box-shadow:var(--box_shadow_hover);}
-#headerBarContainer, #pageFooterText, #pageFooterLogo, #mobileAddElem	{position:fixed; z-index:100;}
+#headerBarContainer, #pageFooterText, #pageFooterLogo, #mobileAddElem									{position:fixed; z-index:100;}
 #headerBarContainer			{display:block; width:100%; top:0px; left:0px;}
 #headerBar					{display:table; width:100%; height:55px; background:var(--bg_headerbar); user-select:none;}
 #headerBar>div				{display:table-cell; vertical-align:middle;}
@@ -113,16 +115,20 @@ img[src*='addBlue']										{width:30px; height:30px;}						/*icones "plus"*/
 #pageFooterLogo img			{max-width:200px; max-height:var(--footer_height);}
 .circleNb					{display:inline-block; width:20px; height:20px; line-height:20px; background:var(--blue_bg); border-radius:50%; font-size:14px; color:white; text-align:center;}/*Likes, Comments, Dashboard menu, etc*/
 .circleNb:empty				{display:none;}
-#bodyLightbox				{padding:25px;}/*contenu des lightbox*/
+#bodyLightbox 				{padding:20px;}/*contenu des lightbox*/
 #mobileAddElem				{display:none;}
 /*****    RESPONSIVE LARGE*/
 @media screen and (max-width:1199px){
-	#headerBar																	{border-top:var(--border)!important;}/*séparation "appBar" <> smartphone manu*/
+	#headerBar																	{border-top:var(--border)!important; box-shadow:var(--box_shadow_responsive_light);}/*séparation "appBar" <> smartphone menu*/
 	#pageFull, #pageCenter, #pageMenu, #pageContent								{width:100%; max-width:100%; word-break:break-word;/*cf longues URL de modLink*/}
 	#mobileAddElem																{bottom:5px; right:5px;}/*Bouton "Plus" du footer*/
 	#mobileAddElem img															{width:50px; height:50px;}
 	#pageMenu, #pageFooterText, #pageFooterLogo									{display:none;}/*#pageMenu (affiché via "menuMobileShow()")*/
 	.objContainer, .miscContainer, .objContainer:hover, .miscContainer:hover	{box-shadow:var(--box_shadow_responsive)!important;}/*ombre portée responsive*/
+}
+/*****    RESPONSIVE SMALL*/
+@media screen and (max-width:499px){
+	#bodyLightbox			{padding-top:40px;/*cf. close.svg*/}
 }
 /*****    IMPRESSION*/
 @media print{
@@ -134,10 +140,11 @@ img[src*='addBlue']										{width:30px; height:30px;}						/*icones "plus"*/
 /**************   LIENS ET OPTIONS*/
 a, [onclick], .link, label, .option, .linkSelect, .optionSelect, .menuContextLaunch																			{cursor:pointer; text-decoration:none; user-select:none;}
 a:hover, [onclick]:hover, .link:hover, label:hover, option:hover, .linkSelect, .optionSelect, .accessUser, input:checked+label, .menuContextLaunch:hover	{color:var(--color_select);}
-.optionSelect, .lineSelect, .objLines .objContainer:hover, .objContainer:has(.objSelectBox:checked), .menuContext .menuLine:hover, .lineHover:hover			{background:var(--bg_select);}
-.option, .optionSelect							{display:block; width:100%; margin-block:1px!important; padding:3px!important;}/*important car un div peut avoir la classe .option et .menuLine*/
+.optionSelect, .lineSelect, .objLines .objContainer:hover, .objContainer:has(.objSelectCheckbox:checked), .menuContext .menuLine:hover, .lineHover:hover	{background:var(--bg_select);}
+.option, .optionSelect							{display:block; width:100%; padding:3px;}/*important car un div peut avoir la classe .option et .menuLine*/
 .option											{border:solid 1px transparent;}
-.optionSelect, .option:hover 					{border:var(--border); border-radius:var(--border_radius_min);}
+.option:hover, .optionSelect  					{border:var(--border); border-radius:var(--border_radius_min); background:var(--bg_fieldset);}
+.optionSelect  									{background:var(--bg_select)!important;}
 .userInputDiv									{display:inline-block; width:32.5%; min-width:230px; margin-block:1px; padding:3px;}/*sélection d'user ou de groupe d'users (cf .option)*/
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
@@ -145,7 +152,7 @@ a:hover, [onclick]:hover, .link:hover, label:hover, option:hover, .linkSelect, .
 }
 
 
-/**************   LIGNES DES MENUS + MENUS CONTEXT + MENU DE SELECTION D'OBJET + MENUS LIKE/COMMENT*/
+/**************   LIGNES DES MENUS + MENUS CONTEXT*/
 .menuLine										{display:table; width:100%; margin-block:2px; padding:4px; border-collapse:separate;}/*"separate" : conserve les "margin-block" des vWeekTable, vMonthTable..*/
 .menuLine>div									{display:table-cell; vertical-align:middle; text-align:left; max-width:500px;}
 .menuLine .menuIcon								{width:35px; padding-right:10px; vertical-align:top!important; text-align:center!important;}
@@ -156,53 +163,52 @@ a:hover, [onclick]:hover, .link:hover, label:hover, option:hover, .linkSelect, .
 .menuContext .menuLine							{min-width:200px;}
 .menuContext .menuLine:not(.menuLineSpecific)	{white-space:nowrap;}/*pas de retour à la ligne (sauf options spécifiques : affectations d'agendas, etc)*/
 .menuContextTxtLeft								{width:90px; min-width:90px; padding-right:10px; vertical-align:top!important;}/*Auteur, Droits d'accès, etc*/
-.menuContextLaunchRecent						{filter:var(--icon_blue);}
-.objSelectBoxDiv, .menuContextLaunchFloat, .menuLikeComment   									{position:absolute; z-index:50; padding:6px;}	/*Icones flottantes*/
-.objSelectBoxDiv, .objContainer:hover :is(.menuContextLaunchFloat,.menuLikeComment:not(:empty))	{background:var(--bg_container); opacity:0.95; border-radius:var(--border_radius_max);}/*BG translucide*/
-.objSelectBoxDiv								{top:0; left:0px; display:none;}/*box de sélection d'objet*/
-.objSelectBoxDiv .objSelectBox					{margin:0px!important;}/*surcharge*/
-.menuContextLaunchFloat							{top:0px;  right:0px;}/*launcher du menu context*/
-.menuLikeComment								{top:35px; right:0px; width:35px; text-align:center; padding:0px;}/*likes / comments*/
-.menuLikeComment>div							{display:inline-block; padding-block:4px;}
-.objContainer:not(:hover) .menuLikeComment>div:has(.circleNb:empty)  {display:none;}/*.objContainer non survolés + sans likes / comments*/
-.menuLikeComment img							{width:18px; height:18px;}
-.menuLikeComment img:hover						{filter:var(--icon_blue);}
-.menuLikeComment .circleNb						{width:14px; height:14px; line-height:14px; font-size:9px; position:relative; z-index:50; margin-right:-11px;}/*Surcharge : likes / comments*/
-.objLines .menuLikeComment						{top:0px; right:33px;}
-#objSelectMenu									{display:none; background:var(--bg_select);}/*menu de selection d'objets : cf VueObjMenuSelect*/
-#objSelectMenu div[data-select-action]			{cursor:pointer;}							/*options des objets sélectionnés*/
-.objContainer:hover .objSelectBoxDiv, .objSelectBoxDiv:has(.objSelectBox:checked)	{display:block;}/*Affiche les checkbox des objets :hover ou :checked*/
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
-	.menuLine									{margin-block:10px;}
-	.objContainer:hover .objSelectBoxDiv:not(:has(.objSelectBox:checked))	{display:none;}
+	.menuLine	{margin-block:10px;}
 }
 
 
+/**************   MENUS DES OBJETS (FLOAT) :  CHECKBOX DE SELECTION  +  MENU CONTEXT  +  LIKES/COMMENTS*/
+.objSelectCheckbox, .menuContextFloat, .menuLikeComment			{position:absolute; z-index:50;}
+.objSelectCheckbox							   					{top:4px; left:2px; width:23px!important; height:23px!important;}/*Checkbox de selection*/
+body:not(:has(.objSelectCheckbox:checked)) .objSelectCheckbox	{display:none;}/*Affiche toutes les checkboxes si ya au moins un objet sélectionné*/
+.menuContextFloat, .menuLikeComment								{padding:5px; text-align:center; border-radius:var(--border_radius_max);}/*menu context + likes/comments*/
+.objContainer:hover :is(.menuContextFloat, .menuLikeComment)	{background:var(--bg_container);}/*.objContainer survolés : ajoute un background*/
+.menuContextFloat												{top:5px; right:0px;}/*menu context*/
+.menuContextObjRecent											{filter:var(--icon_blue);}/*objet créé récemment : blue*/
+.menuLikeComment												{top:40px; right:0px; width:35px; padding-inline:0px;}/*width limité pour afficher en colonne les likes/comments*/
+.objLines .menuLikeComment										{top:0px; right:35px;}/*Affichage "ligne" : replace à gauche du menu context*/
+.menuLikeComment>div:first-child								{margin-bottom:8px;}/*séparation likes/comments*/
+.menuLikeComment img											{width:18px; height:18px;}/*surcharge des svg*/
+.menuLikeComment img:hover										{filter:var(--icon_blue);}
+.menuLikeComment .circleNb										{width:14px; height:14px; line-height:14px; font-size:9px; position:relative; margin-right:-11px;}/*Surcharge : likes/comments*/
+.menuLikeComment:not(:has(div)), .objContainer:not(:hover) .menuLikeComment>div:has(.circleNb:empty)  {display:none;}/*masque les likes/comments vides (cf evt) et masque les likes/comments vides, sauf si le block est survolé*/
+
+
 /**************    MENU "PATH" DES OBJETS (DOSSIER, FORUM, DASHBOARD)*/
-.pathMenu					{display:table; margin-bottom:15px; padding:5px;}
-.pathMenu img				{max-height:30px; margin-inline:5px;}
+.pathMenu					{display:table; margin-bottom:15px; padding:3px;}/*surcharge miscContainer*/
+.pathMenu img				{max-height:30px;}
 .pathMenu>div				{display:table-cell; padding:3px; vertical-align:middle;}
-.pathMenu>div:first-child	{width:30px!important; white-space:nowrap;}/*icone de dossier*/
-.pathMenuAdd				{width:50px; text-align:right;}/*icone d'ajout d'element*/
+.pathMenuAdd				{width:30px; padding-left:10px!important;}/*icone d'ajout d'element*/
 .pathMenuAdd img			{width:30px; height:30px;}
 /*****    RESPONSIVE LARGE*/
 @media screen and (max-width:1199px){
 	.pathMenu		{width:100%; max-width:100%;}
-	.pathMenuHome	{width:25px;}/*icone de dossier ou "home"*/
+	.pathMenuHome	{width:40px;}
+	.pathMenu>div img[src*='arrowLabel']	{display:none;}
 }
 
 
 /**************    MENU CONTEXTUEL MOBILE (SWIPE)*/
-#menuMobileBg, #menuMobileMain			{display:none;/*Masque par défaut*/ top:0px; right:0px; width:100%; height:100%; max-height:100dvh;}/*Cadre à 100% max du Height de la page (Dynamique Vue Height : sans la scrollbar)*/
-#menuMobileBg							{position:fixed; z-index:200; background:rgba(0,0,0,0.7);}
-#menuMobileMain							{position:fixed; z-index:201; width:375px; font-size:1.1rem; overflow:auto; padding:10px; border:solid 1px #ccc; border-left:solid 1px #333;}
-#menuMobileMain .miscContainer			{padding:0px; border:none!important; box-shadow:none!important;}/*menu contextuel du module*/
-#menuMobileMain .menuMobileSubMenu		{position:relative; margin-top:20px;}/*sous menu contextuel (toggle)*/
-#menuMobileMain hr						{margin-block:15px;}
-#menuMobileClose						{text-align:right; margin:-5px;}/*margin négatif : compense le padding de #menuMobileMain*/
-#menuMobileClose img					{width:35px!important; height:35px!important;}/*close.svg*/
-
+#menuMobileBg, #menuMobileMain				{display:none;/*Masque par défaut*/ top:0px; right:0px; width:100%; height:100%; max-height:100dvh;}/*Cadre à 100% max du Height de la page (Dynamique Vue Height : sans la scrollbar)*/
+#menuMobileBg								{position:fixed; z-index:200; background:rgba(0,0,0,0.7);}
+#menuMobileMain								{position:fixed; z-index:201; width:375px; font-size:1.1rem; overflow:auto; padding:10px; padding-top:40px;/*cf .close.svg*/ border:solid 1px #ccc; border-left:solid 1px #333;}
+#menuMobileMain .miscContainer				{padding:0px; border:none!important; box-shadow:none!important;}/*menu contextuel du module*/
+#menuMobileMain .menuMobileSubMenu			{position:relative; margin-top:20px;}/*sous menu contextuel (toggle)*/
+#menuMobileMain hr							{margin-block:15px;}
+#menuMobileClose, .f-button.is-close-btn	{position:absolute; top:10px!important; right:12px!important;/*idem scrollbar*/ background:var(--bg_container) url("../../img/close.svg") center / 100% 100% no-repeat; width:30px; height:30px; border-radius:0px; opacity:1!important;}
+.f-button.is-close-btn svg					{display:none!important;}/*Masque le "close" par défaut*/
 
 /**************    BLOCK DES OBJETS*/
 .objContainer										{position:relative; max-width:100%; margin-bottom:7px; border-radius:var(--border_radius_max); user-select:none;}
@@ -215,13 +221,13 @@ a:hover, [onclick]:hover, .link:hover, label:hover, option:hover, .linkSelect, .
 .objLabel											{padding-left:15px; overflow-wrap:break-word; text-overflow:ellipsis;}		/*Cellule du label de l'objet : "break-word" évite qu'une URL éclate l'affichage*/
 .objContainerFolder .objIcon img[src*='svg']		{width:65px; height:65px;}													/*Icone de dossiers*/
 /*DIPLAY "BLOCK"*/
-.objBlocks .objContainer							{height:100px; min-width:250px; max-width:450px; padding-right:35px; margin-right:7px; float:left;}/*"min-width"/"max-width" => mainDisplay() + "padding-right" => menu context*/
+.objBlocks .objContainer							{height:100px; min-width:250px; max-width:450px; padding-right:40px; margin-right:7px; float:left;}/*"min-width"/"max-width" => mainDisplay() + "padding-right" => .menuLikeComment*/
 .objBlocks .objIcon									{width:80px;}																/*Icone/image de l'objet*/
 .objBlocks .objIcon:empty							{width:0px!important;}														/*Cf. Profil Contact/User sans image*/
 .objBlocks .objIconOpacity							{width:30px;}																/*réduit la largeur ci-dessus pour les icones opaques link/task*/
 .objBlocks .objDetails, .objBlocks .objAutorDate	{display:none;}																/*Details + Auteur/Date : masqués par défaut*/
 /*DIPLAY "LINE"*/
-.objLines .objContainer								{height:55px; margin:0px; box-shadow:none; padding-right:70px; border-bottom:var(--border);}/*"padding-right" => .menuLikeComment"*/
+.objLines .objContainer								{height:55px; margin:0px; box-shadow:none; padding-right:75px; border-bottom:var(--border);}/*"padding-right" => .menuLikeComment"*/
 .objLines .objIcon									{width:55px; max-height:80%;}												/*Icone/image de l'objet (fichier, user, etc)*/
 .objLines .objIcon img								{max-width:50px!important; max-height:45px!important;}						/*Cf vignettes de fichiers*/
 .objLines .objDetails								{text-align:right; max-width:400px;}										/*Details : fichiers, tasks, etc.*/
@@ -260,18 +266,22 @@ audio.attachedFileTag								{width:600px; height:100px;}												/*Audio*/
 
 
 /**************    INPUTS*/
-:is(input:not([type=radio],[type=checkbox]), textarea, select)			{min-height:33px; max-width:100%; background:var(--bg_input); padding:4px 8px; color:var(--color); font-size:1rem; font-family:inherit; border:var(--border); border-radius:var(--border_radius_min); transition:box-shadow 0.3s ease-in-out; outline:none;}
-:is(input:not([type=radio],[type=checkbox]), textarea, select):focus	{box-shadow:3px 3px var(--blue_bg);}
-:is(input, textarea):disabled							{opacity:0.9;}/*pas read-only*/
-::placeholder 											{padding-left:6px; font-size:0.95rem; color:#a5a5a5;}/*texte par défaut*/
-input:is([type=radio],[type=checkbox])					{vertical-align:middle; margin-block:2px 5px;}
+:is(input:not([type=radio],[type=checkbox]),textarea,select)	{min-height:33px; max-width:100%; background:var(--bg_input); padding:4px 8px; color:var(--color); font-size:1rem; font-family:inherit; border:var(--border); border-radius:var(--border_radius_min); outline:none;}
+:is(input:not([type=radio],[type=checkbox]),textarea):focus		{box-shadow:3px 3px var(--blue_bg); transition:box-shadow 0.3s ease-in-out;}
+:is(textarea,select,input):disabled						{opacity:0.9;}/*pas read-only*/
+::placeholder 											{padding-left:5px; font-size:0.95rem; color:#999999;}/*texte par défaut*/
+input:is([type=radio],[type=checkbox])					{vertical-align:middle; margin-block:4px;}/*tester input+label*/
 input[type=checkbox]									{width:18px; height:18px;}
 input[type=file]										{height:auto;}
 textarea												{width:100%; height:65px;}
 .inputTitleName											{width:70%;}/*Title/Name d'un objet => tester sur actualité + dossier + fichier + tache + agenda + evenement => mode descktop + responsive*/
-#textareaToogle											{width:25%; display:inline-block; line-height:33px; margin-left:10px;}/*Textarea de description : label de toogle, avec line-height idem "input"*/
-#textareaDiv											{margin-top:20px;}
-:has(#textareaToogle) #textareaDiv:has(textarea:empty)  {display:none;}/*si #textareaToogle : masque les textarea vides*/
+.textareaToogle											{width:25%; display:inline-block; line-height:33px; margin-left:10px;}/*Textarea de description : label de toogle, avec line-height idem "input"*/
+:has(.textareaToogle) .textareaDiv:has(textarea:empty)  {display:none;}/*si .textareaToogle existe : masque les textarea vides*/
+.textareaDiv											{margin-top:20px;}
+.textareaDiv:has(.tox-tinymce):hover					{box-shadow:3px 3px var(--blue_bg); transition:box-shadow 0.3s ease-in-out;}
+.tox-tinymce											{border:var(--border)!important; border-radius:var(--border_radius_min)!important;}/*EDITEUR TINYMCE*/
+.tox-edit-area__iframe									{background:transparent!important;}/*Background général de l'éditeur : cf affichage sombre*/
+.tox-promotion											{display:none;}/*on masque "upgrade"*/
 .passwordDiv											{display:inline-block; position:relative;}
 .passwordDisplay										{content:url("../../img/eyeClosed.svg"); width:20px; height:20px; opacity:0.8; position:absolute; top:50%; transform:translateY(-50%); right:5px; cursor:pointer;}/*Affiche/Masque un password*/
 .passwordDisplayShow									{content:url("../../img/eye.svg"); width:20px; height:20px; opacity:0.8;}
@@ -284,9 +294,8 @@ fieldset:not(:first-child)								{margin-top:25px;}/*pas de margin-top si 1er e
 @keyframes focusPulsate 								{ 0% {box-shadow:0px 0px 6px #0064c8;}  50% {box-shadow:0px 0px 6px #80bfff;}  100% {box-shadow:0px 0px 6px #0064c8;} }
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
-	.inputTitleName										{width:85%;}
-	#textareaToogle										{width:30px;}/*surcharge*/
-	#textareaToogle label								{display:none;}/*affiche juste l'icone*/
+	.inputTitleName, .textareaToogle					{display:block; width:100%;}
+	.textareaToogle										{margin-left:0px; margin-top:20px;}
 	input[type=checkbox]								{width:20px; height:20px;}
 }
 
@@ -312,14 +321,15 @@ input[type=time]::-webkit-calendar-picker-indicator		{margin:0px; filter:var(--i
 	input[type=time]									{height:36px; width:90px;}
 }
 
+
 /**************    SUBMIT & BUTTON*/
 button										{background:var(--bg_button); padding:5px 8px; border:var(--border); border-radius:var(--border_radius_max); color:var(--color); font-size:1rem; font-family:inherit; cursor:pointer;}
 .submitButton button						{position:relative; background:var(--blue_bg)!important; color:white!important; font-weight:bold; border:0px;}
 .submitButton button:hover					{filter:saturate(1.2);}
 .submitButton button:disabled				{opacity:0.8;}
-.submitButtonMain							{display:block; margin-top:40px; text-align:center;}
+.submitButtonMain							{display:block; margin-block:40px 20px; text-align:center;}
 .submitButtonInline							{display:inline-block;}
-.submitButtonMain button					{width:250px; height:50px;}
+.submitButtonMain button					{width:220px; height:45px; font-size:1.05rem;}
 .submitButtonInline	button					{width:100px; margin-left:10px; border-radius:var(--border_radius_min);}
 .submitLoadingIcon							{width:40px; height:40px; filter:contrast(300%);}/*dimensions du svg*/
 .submitButton .submitLoadingIcon			{position:absolute; display:none;}/*affiché à la validation du form*/
@@ -329,13 +339,7 @@ button										{background:var(--bg_button); padding:5px 8px; border:var(--bord
 .connectForm :is(input[type=text],input[type=password],button)  {display:inline-block; margin-block:8px; width:330px; height:45px; border-radius:var(--border_radius_max);}
 
 
-/**************    EDITEUR TINYMCE*/
-.tox-tinymce								{border-radius:var(--border_radius_min)!important; border:var(--border)!important;}
-.tox-edit-area__iframe						{background:var(--bg_input);}/*-Background du texte de l'éditeur*/
-.tox-promotion								{display:none;}				 /*-masque "upgrade"*/
-
-
-/**************    LABEL <=> INPUT (edit d'objet, parametrage general, etc)*/
+/**************   COLONNES [LABEL] <> [INPUT]  (edition d'objet & Co)*/
 .objField																{display:table; width:100%; margin-block:3px;}
 .objField>div															{display:table-cell; width:50%; padding:5px; vertical-align:top;}
 .objField>div:not(:has(input[type=text],input[type=password],textarea))	{line-height:30px;}/*aligne les labels et input checkbox/radio avec le min-height des inputs text*/
@@ -384,7 +388,7 @@ button										{background:var(--bg_button); padding:5px 8px; border:var(--bord
 .f-zoomInUp										{animation:var(--f-transition-duration, 0.1s) ease 0.1s both f-zoomInUp}							/*surcharge la durée d'affichage des lightboxes (fadein)*/
 .f-thumbs__slide__button						{box-shadow:none;}																					/*surcharge les vignettes d'images*/
 [data-fancybox='images'], .fancyboxImages		{cursor:zoom-in;}																					/*Cursor des images à afficher*/
-.lightboxTitle									{margin-bottom:35px; padding-bottom:10px; text-align:center; font-size:1.1rem; line-height:20px; border-bottom:var(--border);}	/*Titre du lightbox*/
+.lightboxTitle									{margin-bottom:35px; padding-bottom:10px; text-align:center; font-size:1.1rem; line-height:20px; border-bottom:var(--border);}/*Titre du lightbox*/
 .lightboxTitle:has(.lightboxMenu)				{position:relative; padding-left:70px; padding-right:30px;}											/*padding-left pour .lightboxMenu / padding-right pour .is-close-btn*/
 .lightboxMenu									{position:absolute; top:0px; left:0px;}																/*Icones du menu context + d'édition de l'objet*/
 .lightboxMenu .editButton						{margin-left:10px;}																					/*Icone d'édition*/
@@ -397,14 +401,11 @@ button										{background:var(--bg_button); padding:5px 8px; border:var(--bord
 	.fancybox__slide						{padding:0px!important;}/*surcharge*/
 	.fancybox__slide, .fancybox__content	{width:100%!important; height:100%!important; margin:0px!important;}
 	.fancybox__iframe						{margin:0px auto;}/*iframe centré*/
-	#bodyLightbox							{padding-block:45px 25px;/*cf. close.svg*/ padding-inline:15px;}
-	.f-button.is-close-btn 					{width:40px; height:40px; background:url("../../img/close.svg") 100% 100% / 40px 40px no-repeat; opacity:1!important;}/*surcharge fancybox*/
-	.f-button.is-close-btn svg				{display:none;}/*Masque le "close" par défaut*/
 }
 
 
 /**************    TOOLTIP (TITLE) & CONFIRM*/
-.tippy-box										{padding:7px!important; font-size:1rem; color:var(--color)!important; background:var(--bg_container)!important; border:var(--border); border-radius:var(--border_radius_max)!important; box-shadow:var(--box_shadow)!important;}/*Tooltip*/
+.tippy-box										{padding:7px!important; font-size:1rem; color:var(--color)!important; background:var(--bg_container)!important; border:var(--border); border-radius:var(--border_radius_max)!important; box-shadow:var(--box_shadow_hover)!important;}/*Tooltip*/
 .jconfirm-box									{background:var(--bg_page)!important; box-shadow:var(--box_shadow)!important; border-radius:15px!important; padding-block:40px 30px!important;}/*confirmAlt()*/
 .jconfirm-bg									{opacity:0.5!important;}
 .jconfirm-title-c, .jconfirm-content-pane, .jconfirm-buttons	{width:100%!important; padding:0px!important; text-align:center!important; font-size:1.2rem!important;}
@@ -435,7 +436,7 @@ button										{background:var(--bg_button); padding:5px 8px; border:var(--bord
 .cursorHelp						{cursor:help;}
 .menuTradIcon					{vertical-align:middle;}
 .categoryColor					{display:inline-block; width:14px; height:14px; border-radius:50%; margin-right:8px; vertical-align:middle;}/*vignette de couleur d'une categorie d'evement / theme du forum / etc*/
-.categoryColorAll				{visibility:hidden;}
+.categoryColorImg				{margin-right:8px; width:16px; height:16px;}
 .orLabel						{display:table; width:100%; margin:30px 0px;}
 .orLabel div					{display:table-cell; width:45%; text-align:center;}
 .orLabel div:nth-child(2)		{width:10%; min-width:50px; opacity:0.5; text-transform:uppercase;}/*texte "OU"*/

@@ -135,7 +135,7 @@ class MdlPerson extends MdlObject
 		}
 		//Adresse complete : affiche une carte 
 		elseif($fieldName=="fullAdress" && $this->hasAdress()){
-			$fieldVal='<a onclick="lightboxOpen(\'?ctrl=misc&action=PersonsMap&objectsTypeId['.static::objectType.']='.$this->_id.'\')" '.Txt::tooltip("mapShow").'><img src="app/img/map.svg">'.$this->adress.' '.$this->postalCode.' '.$this->city.'</a>';
+			$fieldVal='<a onclick="lightboxOpen(\'?ctrl=misc&action=MapLocation&objectsTypeId['.static::objectType.']='.$this->_id.'\')" '.Txt::tooltip("mapLocation").'><img src="app/img/map.svg">'.$this->adress.' '.$this->postalCode.' '.$this->city.'</a>';
 		}
 		//Commentaire
 		elseif($fieldName=="comment"){

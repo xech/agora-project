@@ -1,6 +1,6 @@
 <script>
 ready(function(){
-	////	Controle du formulaire
+	////	CONTROLE DU FORM
 	$("#mainForm").on("submit",function(){
 		if($("input[name='importFile']").exist()){
 			if($("input[name='importFile']").isEmpty())						{notify("<?= Txt::trad("specifyFile") ?>");			return false;}
@@ -32,7 +32,7 @@ form							{text-align:center;}
 <form action="index.php" method="post" id="mainForm" enctype="multipart/form-data">
 	<div class="lightboxTitle">
 		<?= Txt::trad("CALENDAR_importIcal") ?>
-		<?= !empty($eventList) ?  "&nbsp; : ".count($eventList)." ".Txt::trad("OBJ_calendarEvent")."s"  : null ?>
+		<?= !empty($eventList) ?  "&nbsp; : ".count($eventList)." ".Txt::trad("OBJ_LABEL_calendarEvent")."s"  : null ?>
 	</div>
 
 	<!--SELECTION DU FICHIER D'IMPORT-->

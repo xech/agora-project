@@ -71,7 +71,7 @@ class CtrlMail extends Ctrl
 			$message=$curObj->descriptionMail();												//Description avec intégration des images (ex: <img src="cid:attachedFileXX">) 
 			$options=(array)Req::param("mailOptions");											//Options
 			Tool::sendMail($mailTo, $subject, $message, $options, $curObj->attachedFileList());	//Envoie l'email !
-			Ctrl::redir("index.php?ctrl=mail");													//Redir en page principale (évite un repost)
+			self::redir("index.php?ctrl=mail");													//Redir en page principale (évite un repost)
 		}
 		////	Liste des espaces et users associés
 		$vDatas["containerList"]=[];

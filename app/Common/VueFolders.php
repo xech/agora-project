@@ -1,12 +1,16 @@
 
 <!--AFFICHE CHAQUE DOSSIERS DE LA VUE-->
-<?php foreach($foldersList as $tmpFolder){ ?>
-	<?= $tmpFolder->objContainer("objContainerFolder") ?>
-		<div class="objContainerTab" >
-			<div class="objIcon">
-				<img src="<?= $tmpFolder->iconPath() ?>" onclick="redir('<?= $tmpFolder->getUrl() ?>')">
+<?php
+foreach($foldersList as $tmpFolder){
+	$redir=' onclick="redir(\''.$tmpFolder->getUrl().'\')" ';
+	$tooltip=Txt::tooltip($tmpFolder->name.'<hr>'.$tmpFolder->description);
+?>
+	<?= $tmpFolder->divContainer("objContainerFolder") ?>
+		<div class="objContainerTab">
+			<div class="objIcon" <?= $tooltip ?> >
+				<img src="<?= $tmpFolder->iconPath() ?>" <?= $redir ?>>
 			</div>
-			<div class="objLabel" onclick="redir('<?= $tmpFolder->getUrl() ?>')" <?= Txt::tooltip($tmpFolder->name.'<br>'.$tmpFolder->description) ?>>
+			<div class="objLabel" <?= $tooltip.$redir ?>>
 				<?= Txt::reduce($tmpFolder->name,60) ?>
 			</div>
 			<div class="objDetails">

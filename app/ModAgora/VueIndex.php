@@ -46,7 +46,7 @@ ready(function(){
 	$("select[name='gIdentity']").on("change",function(){  this.value=="1" ? $("#gIdentityClientIdDiv").fadeIn() : $("#gIdentityClientIdDiv").fadeOut();  }).trigger("change");
 
 	/********************************************************************************************************
-	 *	CONTROLE DU FORMULAIRE
+	 *	CONTROLE DU FORM
 	 ********************************************************************************************************/
 	$("#mainForm").on("submit", async function(event){
 		event.preventDefault();
@@ -77,7 +77,7 @@ ready(function(){
 input[type='radio']+label	{margin-right:30px;}/*espace entre chaque input + label*/
 #logoImg, #logoConnectImg	{margin:0px 10px; max-width:80px; max-height:40px;}/*surcharge ".objField img"*/
 #logoUrl					{margin-top:10px;}
-#limite_espace_disque		{width:40px;}
+#limite_espace_disque		{width:65px!important;}/*surcharge*/
 #smtpConfig					{padding:10px; margin-bottom:20px;}
 fieldset					{margin-top:10px;}/*surcharge*/
 .radioButtons				{display:inline-block; min-width:150px;}

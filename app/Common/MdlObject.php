@@ -56,7 +56,7 @@ class MdlObject
 	 ********************************************************************************************************/
 	public function __construct($objProperties=null)
 	{
-		////	_id par défaut (cf"isNew()")
+		////	_id par défaut
 		$this->_id=0;
 		////	Propriétés de l'objet
 		if(!empty($objProperties)){
@@ -93,13 +93,6 @@ class MdlObject
 	 ********************************************************************************************************/
 	public function isNew(){
 		return empty($this->_id);
-	}
-
-	/********************************************************************************************************
-	 * VERIF : OBJET ENREGISTRÉ À L'INSTANT EN BDD  (cf. mails de notif)
-	*********************************************************************************************************/
-	public function isNewRecord(){
-		return ($this->isNew()==false && time()-strtotime($this->dateCrea)<5);
 	}
 
 	/********************************************************************************************************
@@ -368,9 +361,9 @@ class MdlObject
 	}
 
 	/********************************************************************************************************
-	 * LABEL DE L'OBJET : CHAMP PRINCIPAL (CF "$requiredFields")
+	 * LABEL DE L'OBJET : CHAMP PRINCIPAL
 	 ********************************************************************************************************/
-	public function getLabel()
+	public function getLabel($maxSize=50)
 	{
 		//Label principal
 		if(!empty($this->name))				{$text=$this->name;}		//Ex: nom de fichier
@@ -378,8 +371,8 @@ class MdlObject
 		elseif(!empty($this->description))	{$text=$this->description;}	//Ex: actualité, message du forum
 		elseif(!empty($this->adress))		{$text=$this->adress;}		//Ex: Url d'un 'link'
 		else								{$text=null;}
-		//Retourne le label de l'objet
-		return Txt::reduce($text,50);
+		//Label réduit de l'objet
+		return Txt::reduce($text,$maxSize);
 	}
 
 	/********************************************************************************************************
@@ -521,20 +514,21 @@ class MdlObject
 	public function editRecord($sqlFields)
 	{
 		if($this->editRight()){
+			$isNew=$this->isNew();																													//Nouvel objet : avant editRecord() et le nouvel _id
 			$sqlFields=trim(trim($sqlFields),",");																									//Init $sqlFields
 			if(Req::isParam("guest"))			{$sqlFields.=", guest=".Db::param("guest").", guestMail=".Db::param("guestMail");}					//Auteur "guest"
 			if(Req::isParam("_idContainer"))	{$sqlFields.=", _idContainer=".Db::param("_idContainer");}											//"_idContainer" de l'objet
 			if(static::hasShortcut==true)		{$sqlFields.=", shortcut=".Db::param("shortcut");}													//"shortcut" sur l'objet
 			if(static::objectType!="agora"){																										//Objet lambda :
-				if($this->isNew())					{$sqlFields.=", dateCrea=".Db::dateNow().", _idUser=".Db::format(Ctrl::$curUser->_id);}			//Auteur/Date de création
+				if($isNew==true)					{$sqlFields.=", dateCrea=".Db::dateNow().", _idUser=".Db::format(Ctrl::$curUser->_id);}			//Auteur/Date de création
 				elseif(static::objectType!="mail")	{$sqlFields.=", dateModif=".Db::dateNow().", _idUserModif=".Db::format(Ctrl::$curUser->_id);}	//Auteur/Date de modification
 			}
-			if($this->isNew())	{$_id=(int)Db::query("INSERT INTO ".static::dbTable." SET ".$sqlFields, true);}										//INSERT UN NOUVEL OBJET
-			else				{Db::query("UPDATE ".static::dbTable." SET ".$sqlFields." WHERE `_id`=".$this->_id);   $_id=$this->_id;}			//UPDATE L'OBJET
+			if($isNew==true)	{$_id=(int)Db::query("INSERT INTO ".static::dbTable." SET ".$sqlFields, true);}										//INSERT UN NOUVEL OBJET
+			else				{$_id=$this->_id;   Db::query("UPDATE ".static::dbTable." SET ".$sqlFields." WHERE `_id`=".$this->_id);}			//UPDATE L'OBJET
 			$curObj=Ctrl::getObj(static::objectType, $_id, true);																					//Charge les propriétés (cache updated)
 			$curObj->setAffectations();																												//Edite les droits d'accès
 			$curObj->attachedFileAdd();																												//Ajoute des fichiers joints
-			Ctrl::addLog(($curObj->isNewRecord()?"add":"modif"), $curObj);																			//Enregistre dans les Logs
+			Ctrl::addLog(($isNew==true?"add":"modif"), $curObj);																					//Enregistre dans les Logs
 			return Ctrl::getObj(static::objectType, $_id, true);																					//Renvoie l'objet (cache updated)
 		}
 	}
@@ -565,13 +559,14 @@ class MdlObject
 	{
 		if(Req::isParam("notifMail") || !empty($addUserIds)){
 			////	Sujet
-			$tradSubject=($this->isNew() || $this->isNewRecord())  ?  "MAIL_elemCreatedBy"  :  "MAIL_elemModifiedBy";//Ex: "Fichier créé par Paul"
-			$subject=ucfirst($this->tradObj($tradSubject))." ".Ctrl::$curUser->getLabel();
+			$isNew=((time()-strtotime($this->dateCrea)) < 10);								//Nouvel objet (pas de "isNew()" car l'objet a déjà un nouvel _id)
+			$tradSubject=($isNew==true)  ?  "MAIL_elemCreatedBy"  :  "MAIL_elemModifiedBy";	//Sujet du mail (ex: "Fichier créé / modifié par Paul")
+			$subject=ucfirst($this->tradObj($tradSubject))." ".Ctrl::$curUser->getLabel();	//Ajoute le label de l'objet
 			////	Message : label/description de l'objet
-			$descriptionLabel=in_array('description',static::$requiredFields);			//Label = description (champ principal)
-			if(!empty($specificLabel))			{$message=$specificLabel;}				//Nom des fichiers uploadés, etc
-			elseif($descriptionLabel==true)		{$message=$this->descriptionMail();}	//Description envoyee par mail
-			else								{$message=$this->getLabel();}			//Label principal (title, name, etc)
+			$descriptionLabel=in_array('description',static::$requiredFields);				//Label = description (champ principal)
+			if(!empty($specificLabel))			{$message=$specificLabel;}					//Nom des fichiers uploadés, etc
+			elseif($descriptionLabel==true)		{$message=$this->descriptionMail();}		//Description envoyee par mail
+			else								{$message=$this->getLabel();}				//Label principal (title, name, etc)
 			if($descriptionLabel==false && !empty($this->description))  {$message.='<br><br><b>'.$this->descriptionMail().'</b>';}//Ajoute si besoin la description (ex: fichiers uploadés)
 			////	Message : mise en forme
 			$message='<div style="margin-top:10px">'.$subject.' :</div>
@@ -604,10 +599,10 @@ class MdlObject
 	protected static function sqlAffectations()
 	{
 		if(static::$_sqlTargets===null){
-			static::$_sqlTargets="'spaceUsers'";											//Objets affectés à tous les users (et guests) de l'espace  => "spaceUsers"
-			if(Ctrl::$curUser->isUser()){
-				static::$_sqlTargets.=",'U".Ctrl::$curUser->_id."'";						//Objets affectés à l'user courant	=> Ex: "U55"
-				$userGroupList=MdlUserGroup::userGroupList(Ctrl::$curSpace,Ctrl::$curUser);	//Objets affectés aux groupes de l'user courant => Ex: "G55"
+			static::$_sqlTargets="'spaceUsers'";											//Objets affectés à tous les users de l'espace  => 'spaceUsers'
+			if(Ctrl::$curUser->isUser()){													//Objets de l'user courant :
+				static::$_sqlTargets.=",'U".Ctrl::$curUser->_id."'";						//- affectés directement à l'user	=> Ex: 'U55'
+				$userGroupList=MdlUserGroup::userGroupList(Ctrl::$curSpace,Ctrl::$curUser);	//- affectés à ses groupes d'user	=> Ex: 'G55'
 				foreach($userGroupList as $tmpGroup)
 					{static::$_sqlTargets.=",'G".$tmpGroup->_id."'";}
 			}
@@ -616,26 +611,31 @@ class MdlObject
 	}
 
 	/**************************************************************************************************
-	 * STATIC SQL : OBJETS A AFFICHER EN FONCTION DU CONTENEUR ET DES DROITS D'ACCÈS DE L'USER COURANT
+	 * STATIC SQL : SELECTION DES OBJETS A AFFICHER
 	 **************************************************************************************************/
 	public static function sqlDisplay($containerObj=null, $_idKey="_id")
 	{
-		////	Init les conditions et sélectionne si besoin un conteneur
-		$conditions=(is_object($containerObj))  ?  ["_idContainer=".$containerObj->_id]  :  [];
-		////	Selection en fonction des droits d'acces (cf. "ap_objectTarget" et $_hasAccessRight)   ||  Selectionne les objets d'une arbo (toute l'arbo si $containerObj==null ou isRootFolder()==true)
+		////	INIT LA SÉLECTION
+		$selections=[];
+		////	OBJETS AVEC LEURS PROPRES DROITS D'ACCES  ||  OBJETS D'UNE ARBO : TOUTE L'ARBO OU CEUX DU DOSSIER ROOT
 		if(static::$_hasAccessRight==true  ||  (static::isFolderContent==true && ($containerObj==null || $containerObj->isRootFolder()))){
-			$sqlTargets=(!empty($_SESSION["displayAdmin"]) && Ctrl::$curUser->isSpaceAdmin())  ?  null  :  "and `target` in (".static::sqlAffectations().")";//Sélection "displayAdmin" || en fonction des droits d'acces
-			$conditions[]=$_idKey." IN (select _idObject as ".$_idKey." from ap_objectTarget where objectType='".static::objectType."' and _idSpace=".Ctrl::$curSpace->_id." ".$sqlTargets.")";
+			if(Ctrl::$curUser->isSpaceAdmin()==false || empty($_SESSION["displayAdmin"]))	{$sqlTargets="AND `target` IN (".static::sqlAffectations().")";}	//Selection en fonction des affectations
+			else																			{$sqlTargets=null;}													//Sélection via l'option "displayAdmin"
+			$selections[]=$_idKey." IN  (SELECT _idObject as ".$_idKey." FROM ap_objectTarget WHERE objectType='".static::objectType."' AND _idSpace=".Ctrl::$curSpace->_id." ".$sqlTargets.")";
 		}
-		////	Fusionne toutes les conditions avec "AND"  ||  Sélection par défaut (pour pas retourner d'objet ni d'erreur sql)
-		$sqlDisplay=(!empty($conditions))  ?  "(".implode(" AND ",$conditions).")"  :  $_idKey." IS NULL";
-		////	Selection de "plugin" : selectionne les objets des conteneurs auquel on a accès (dossiers/sujets/evt..)
+		////	OBJETS D'UN CONTENEUR
+		if(is_object($containerObj))
+			{$selections[]="_idContainer=".$containerObj->_id;}
+		////	FUSIONNES LES SELECTIONS
+		if(!empty($selections))		{$sqlDisplay="(".implode(" AND ",$selections).")";}
+		else						{$sqlDisplay=$_idKey." IS NULL";}//pour ne pas retourner d'erreur
+		////	SELECTION DE "PLUGIN" : OBJETS DES CONTENEURS AUQUEL ON A ACCÈS (DOSSIERS,SUJETS,EVT..)
 		if($containerObj==null && static::isInContainer()){
 			$MdlObjectContainer=static::MdlObjectContainer;
 			$sqlDisplay="(".$sqlDisplay." OR ".$MdlObjectContainer::sqlDisplay(null,"_idContainer").")";//Appel récursif avec "_idContainer" comme $_idKey
 		}
-		////	Renvoie le résultat (avec des espaces avant/après)
-		return " ".$sqlDisplay." ";
+		////	RETOURNE LE RÉSULTAT
+		return ' '.$sqlDisplay.' ';
 	}
 
 	/********************************************************************************************************
@@ -675,9 +675,9 @@ class MdlObject
 		if($params["type"]=="dashboard")	{return "dateCrea BETWEEN ".Db::format($params["dateTimeBegin"])." AND ".Db::format($params["dateTimeEnd"]);}
 		elseif($params["type"]=="shortcut")	{return "shortcut=1";}
 		elseif($params["type"]=="search"){
-			////	Init la requete SQL et Les champs de recherche (tous ou uniquement ceux demandés)
+			////	INIT LA REQUETE SQL (tous ou uniquement ceux demandés)
 			$returnSql=null;
-			////	Recherche "l'expression exacte"
+			////	RECHERCHE "L'EXPRESSION EXACTE"
 			if($params["searchMode"]=="exactPhrase"){
 				foreach(static::$searchFields as $tmpField){																//Recherche sur chaque champ de l'objet
 					$tmpText=$params["searchText"];																			//Text recherché
@@ -685,7 +685,7 @@ class MdlObject
 					$returnSql.=" `".$tmpField."` LIKE ".Db::format($tmpText,"sqlLike")." OR ";								//"sqlLike" pour délimiter le texte + "OR" pour rechercher le champ suivant
 				}
 			}
-			////	Recherche "n'importe quel mot"
+			////	RECHERCHE "N'IMPORTE QUEL MOT"
 			else{
 				$searchWords=explode(" ",$params["searchText"]);															//Liste des mots clés recherchés
 				foreach(static::$searchFields as $tmpField){																//Recherche sur chaque champ de l'objet
@@ -695,14 +695,14 @@ class MdlObject
 					}
 				}
 			}
-			////	Supprime le dernier opérateur "OR" entre chaque champ de recherche
+			////	SUPPRIME LE DERNIER OPÉRATEUR "OR" ENTRE CHAQUE CHAMP DE RECHERCHE
 			$returnSql=" (".trim($returnSql," OR ").") ";
-			////	Filtre en fonction de la date de creation
+			////	FILTRE EN FONCTION DE LA DATE DE CREATION
 			if($params["creationDate"]!="all"){
 				$timeCreationDate=time() - (86400 * $params["creationDate"]);
 				$returnSql.=" AND dateCrea >= '".date("Y-m-d 00:00",$timeCreationDate)."' ";
 			}
-			////	Retourne le résultat
+			////	RETOURNE LE RÉSULTAT
 			return $returnSql;
 		}
 	}
@@ -719,19 +719,21 @@ class MdlObject
 	/********************************************************************************************************
 	 * AUTEUR & DATE : CRÉATION || MODIFICATION
 	 ********************************************************************************************************/
-	public function autorDate($isModif=true, $profileImg=false)
+	public function autorDate($userModif=true, $profileImg=false)
 	{
-		if(!empty($this->guestMail)){																					//GUEST
-			$tooltipMail=(Ctrl::$curUser->isSpaceAdmin())  ?  Txt::tooltip($this->guestMail)  :  null;					//Affiche le Mail?
-			$autorLabel='<span '.$tooltipMail.'>'.$this->autorLabel().'<span>';
-		}else{																											//USER
-			if($isModif==true && !empty($this->_idUserModif))	{$objUser=Ctrl::getObj("user",$this->_idUserModif);}	//Auteur de la modif
-			else												{$objUser=Ctrl::getObj("user",$this->_idUser);}			//Auteur de la création
-			if($profileImg==true)	{$autorLabel=$objUser->profileImg(false,true).' &nbsp;'.$objUser->getLabel();}		//Image + Label
-			else					{$autorLabel=$objUser->getLabel();}													//Label uniquement
-			$autorLabel='<span onclick="'.$objUser->lightboxVue().'">'.$autorLabel.'</span>';  							//Lien vers le profil de l'user
+		////	LABEL DE L'USER
+		if(empty($this->guestMail)){
+			$objUser=($userModif==true && !empty($this->_idUserModif))  ?  Ctrl::getObj("user",$this->_idUserModif)  :  Ctrl::getObj("user",$this->_idUser);	//Auteur de la modif  ||  Auteur de la création
+			$label=($profileImg==true)  ?  $objUser->profileImg(false,true).'&nbsp;&nbsp;'.$objUser->getLabel()  :  $objUser->getLabel();						//Image + Label  ||  Label uniquement
+			$autorLabel='<span onclick="'.$objUser->lightboxVue().'">'.$label.'</span>';  																		//Lien vers le profil de l'user
 		}
-		$dateEdit=($isModif==true && !empty($this->dateModif))  ?  $this->dateModif  :  $this->dateCrea;				//Date de créa/modif
+		////	LABEL DU GUEST
+		else{
+			$tooltip=(Ctrl::$curUser->isSpaceAdmin())  ?  Txt::tooltip($this->guestMail)  :  null;//Email du guest pour l'admin
+			$autorLabel='<span '.$tooltip.'>'.$this->autorLabel().'<span>';
+		}
+		////	DATE DE CRÉA/MODIF
+		$dateEdit=($userModif==true && !empty($this->dateModif))  ?  $this->dateModif  :  $this->dateCrea;
 		return $autorLabel.'<img src="app/img/arrowLabel.svg"><span>'.Txt::dateLabel("dateTime",$dateEdit).'</span>';
 	}
 
@@ -740,12 +742,12 @@ class MdlObject
 	 ********************************************************************************************************/
 	public function tradObj($tradKey)
 	{
-		$type=static::objectType;																												// Type de l'objet courant
-		$trad=str_replace(["--OBJ_LABEL--","--OBJ_LABEL_TO--"], [Txt::trad("OBJ_".$type),Txt::trad("OBJ_".$type."_TO")], Txt::trad($tradKey));	// Label de l'objet  (ex: OBJ_LABEL > "actualité" ou OBJ_LABEL_TO > "à l'actualité")
-		if(static::isInContainer())	{$trad=str_replace("--OBJ_LABEL_CONTENT--", Txt::trad("OBJ_".$type."_CONTENT"), $trad);}					// Label du contenu d'un conteneur  (ex: "Accès au fichier")
-		elseif(static::isContainer()){																											// Label du conteneur  (ex: "Accès au dossier de fichiers")
+		$type=static::objectType;																														// Type de l'objet courant
+		$trad=str_replace(["--OBJ_LABEL--","--OBJ_LABEL_TO--"], [Txt::trad("OBJ_LABEL_".$type),Txt::trad("OBJ_LABEL_TO_".$type)], Txt::trad($tradKey));	// Label de l'objet  (ex: OBJ_LABEL > "actualité" ou OBJ_LABEL_TO > "à l'actualité")
+		if(static::isInContainer())	{$trad=str_replace("--OBJ_LABEL_CONTENT--", Txt::trad("OBJ_LABEL_CONTENT_".$type), $trad);}							// Label du contenu d'un conteneur  (ex: "Accès au fichier")
+		elseif(static::isContainer()){																													// Label du conteneur  (ex: "Accès au dossier de fichiers")
 			$MdlObjectContent=static::MdlObjectContent;
-			$trad=str_replace("--OBJ_LABEL_CONTENT--", Txt::trad("OBJ_".$MdlObjectContent::objectType."_CONTENT"), $trad);
+			$trad=str_replace("--OBJ_LABEL_CONTENT--", Txt::trad("OBJ_LABEL_CONTENT_".$MdlObjectContent::objectType), $trad);
 		}
 		return $trad;
 	}

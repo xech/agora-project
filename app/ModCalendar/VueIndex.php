@@ -17,7 +17,7 @@ function moduleDisplay()
 		$(this).find(".vEvtLabel").css("color",contrastColor(bgColor));																//- Couleur de texte en contraste avec bgColor
 	});
 	if(typeof calendarDisplayTimeout!="undefined")  {clearTimeout(calendarDisplayTimeout);}											//Non cumul de Timeout
-	calendarDisplayTimeout=setTimeout(function(){																					//Timeout le tps de calculer le width de .vWeekScroller
+	calendarDisplayTimeout=setTimeout(function(){																					//Timeout le tps de calculer le width de .vWeekTable
 		calendarDisplay();																											//Dimensions des agendas Month/Week
 		evtDraggable();																												//Draggable des evt : tjs après calendarDisplay()
 		$(".vCalMain").css("visibility","visible");																					//Affiche les agendas après calendarDisplay()
@@ -47,7 +47,7 @@ function evtDraggable()
 	interact(".vWeekCell").unset();
 
 	/************************************************************************************************************
-	 *	DRAG & DROP D'EVT  >  .vMonthTable / .vWeekHeaderAllday
+	 *	DRAG & DROP D'EVT  INLINE  >  .vMonthTable / .vWeekHeaderAllday
 	*************************************************************************************************************/
 	interact(".vCellDay .vEvtBlock[data-isdraggable='true']").draggable({
 		modifiers:[
@@ -66,18 +66,22 @@ function evtDraggable()
 	interact(".vCellDay").dropzone({
 		accept:".vCellDay .vEvtBlock",
 		ondragenter(event){
-			$(".tippy-box").hide();						//Masque les tooltips
-			event.target.append(event.relatedTarget);	//Autre cellDrop que celle où se trouve l'evt : Déplace en fin de liste
+			const evtDrag=event.relatedTarget;
+			const cellDrop=event.target;
+			$(".tippy-box").hide();														//Masque les tooltips
+			if($(cellDrop).find(evtDrag).exist()==false)  {cellDrop.append(evtDrag);}	//Autre cellDrop que celle où se trouve l'evt : Déplace en fin de liste
 		},
 		ondrop(event){
-			newDateString=event.target.getAttribute("data-ymd")+"T"+event.relatedTarget.getAttribute("data-hm")+":00";	//format ISO (ex: "2036-04-02T15:30:00")
-			newTimeBegin=new Date(newDateString).getTime() / 1000;														//Timestamp du nouveau begin
-			evtDropConfirm(event.relatedTarget, event.target, newTimeBegin);											//confirme le changement d'heure
+			const evtDrag=event.relatedTarget;
+			const cellDrop=event.target;
+			newDateString=cellDrop.getAttribute("data-ymd")+"T"+evtDrag.getAttribute("data-hm")+":00";	//format ISO (ex: "2036-04-02T15:30:00")
+			newTimeBegin=new Date(newDateString).getTime() / 1000;										//Timestamp du nouveau begin
+			evtDropConfirm(evtDrag, cellDrop, newTimeBegin);											//confirme le changement d'heure
 		}
 	});
 
 	/************************************************************************************************************
-	 *	DRAG & DROP D'EVT  >  .vWeekScroller
+	 *	DRAG & DROP D'EVT  DU SEMAINEIER  >  .vWeekScroller
 	*************************************************************************************************************/
 	interact(".vWeekScroller .vEvtBlock[data-isdraggable='true']").draggable({
 		hold:isMobile() ? 100 : 0,//Latence sur mobile pour pas deplacer un evt durant le scroll de page
@@ -136,19 +140,14 @@ function evtDropConfirm(evtDrag, cellDrop, newTimeBegin)
 {
 	////	Lance le confirm si l'evt a été déplacé : timebegin modifié
 	if(newTimeBegin!=parseInt(evtDrag.getAttribute("data-timebegin"))){
-		////	Old/New dateLabel
+		////	Init
 		isWeekScroller=cellDrop.hasAttribute("data-hm");
-		oldDateLabel=evtDrag.getAttribute("data-datelabel");
 		newDateLabel=cellDrop.getAttribute("data-datelabel");
-		////	.vWeekScroller : Ajoute l'H:M
-		if(isWeekScroller==true){
-			oldDateLabel+=" "+evtDrag.getAttribute("data-hm");
-			newDateLabel+=" "+cellDrop.getAttribute("data-hm");
-		}
+		if(isWeekScroller==true)  {newDateLabel+=' '+cellDrop.getAttribute("data-hm");}
 		////	Parametrage du confirm()
 		const confirmParams={
 			title:"<?= Txt::trad("CALENDAR_evtChangeTime") ?>",
-			content:'<div class="vEvtConfirmOldDate"><img src="app/img/arrowLabel.svg">'+oldDateLabel+'</div><img src="app/img/arrowLabel.svg">'+newDateLabel,
+			content:'<img src="app/img/arrowLabel.svg">'+newDateLabel,
 			buttons:{
 				////	Annulation
 				reject:{
@@ -264,8 +263,8 @@ ready(function(){
 		document.addEventListener("touchstart",function(event){ buttonPrevNext=null; });	//Début de swipe
 		document.addEventListener("touchmove",function(event){								//Direction du swipe :
 			if(swipeAmplitudeY < 80){														//Swipe d'amplitude < 80px  (cf "menuContext()")
-				if(swipeToRight > 100)		{buttonPrevNext=".vCalPrev";}					//Affiche la période précédente
-				else if(swipeToLeft > 100)	{buttonPrevNext=".vCalNext";}					//Affiche la période suivante
+				if(swipeToRight > 100)		{buttonPrevNext=".vCalPrevNext:first";}			//Affiche la période précédente
+				else if(swipeToLeft > 100)	{buttonPrevNext=".vCalPrevNext:last";}			//Affiche la période suivante
 			}
 		});
 		document.addEventListener("touchend",function(){																//Fin de swipe :
@@ -314,7 +313,7 @@ ready(function(){
 .vSynthDayEvtTooltip							{text-align:left;}
 .vSynthDayEvtTooltip ul							{margin:0px; margin-top:5px; padding-left:10px;}
 .vSynthDayCal									{background:var(--bg_container); border:var(--border_table); border-collapse:collapse; table-layout:fixed;}
-.vSynthDayCal.vSynthDayCalWE					{background:var(--bg_select);}
+.vSynthDayCal.vSynthDayCalWE					{background:var(--bg_fieldset);}
 
 /*Vue de chaque agenda*/
 .vCalMain										{min-height:500px; padding:0px; visibility:hidden;}/*Masqué le tps du calcul de l'affichage*/
@@ -325,9 +324,10 @@ ready(function(){
 .vCalHeaderLeft, .vCalHeaderRight				{table-layout:fixed; min-width:200px; width:33%;}/*table-layout pour fixer un width equivalent*/
 .vCalHeaderLeftLabel							{margin-right:10px; vertical-align:middle;}
 .vCalHeaderCenter								{text-align:center; min-width:250px;}
-.vCalHeaderCenter>span							{display:inline-block; line-height:20px;}
-.vCalHeaderCenter .vCalPrevNext					{padding:5px;}
-.vCalHeaderCenter .vCalPrevNext:hover			{background:var(--bg_select); border-radius:50%;}
+.vCalHeaderCenter>span							{display:inline-block;}
+.vCalHeaderCenter .vCalHeaderMonthLabel			{line-height:20px;}
+.vCalHeaderCenter .vCalPrevNext					{padding:5px; border-radius:50%;}
+.vCalHeaderCenter .vCalPrevNext:hover			{background:var(--bg_select);}
 [id^=monthsYearsMenu]							{width:300px; overflow:visible;}
 #monthsYearsMenuContainer a						{display:inline-block; width:85px; padding:5px; text-align:left;}
 .vCalHeaderRight								{text-align:right; min-width:480px;}/*tester avec "semaine de travail"*/
@@ -338,17 +338,17 @@ ready(function(){
 .vCalLabelDays									{padding:8px 4px; text-align:center; text-transform:capitalize;}
 
 /*Evenements*/
-.vEvtBlock										{min-height:22px; margin:0px;/*surcharge objContainer*/ padding:3px; padding-right:20px;/*cf menuContextLaunch*/ box-shadow:none; border-radius:var(--border_radius_min)!important;}
-.vEvtBlock:hover								{box-shadow:none;}/*surcharge*/
-:is(.vMonthTable,.vWeekHeaderAllday) .vEvtBlock	{position:relative; height:22px; max-width:99%; margin-bottom:1px;}/*Evt sur une ligne*/
-.vEvtBlock .menuContextLaunchFloat				{top:0px; right:0px; padding:1px 2px; border-radius:var(--border_radius_min)!important;}/*surchage*/
-.vEvtBlock .menuContextLaunchFloat img			{filter:brightness(130%);}/*surchage*/
-.vEvtLabel										{overflow:hidden; text-overflow:ellipsis; color:white;}
-.vEvtLabel img									{max-width:15px; max-height:15px; margin-left:5px;}
+.vEvtBlock										{min-height:20px; padding-right:15px!important;/*cf menuContextFloat*/ margin:0px; box-shadow:none; border-radius:var(--border_radius_min)!important;}
+:is(.vMonthTable,.vWeekHeaderAllday) .vEvtBlock	{padding:2px; max-width:99%; margin-bottom:1px;}	/*EVT sur une ligne*/
+.vWeekScroller .vEvtBlock						{padding:5px; position:absolute;}					/*EVT du semainier (tester evt de 15mn)*/
+.vWeekScroller .vEvtLabel						{font-size:0.9rem!important;}						/*EVT label du semainier*/
+.vWeekScroller .vEvtBlockSuperposed				{box-shadow:0px 0px 2px black;}						/*EVT superposés du semainier*/
+.vEvtBlock .menuContextFloat					{padding:0px; background:transparent!important;}
+.vEvtBlock .menuContextFloat img				{width:16px; height:16px; filter:brightness(180%);}
+.vEvtLabel										{line-height:16px!important; overflow:hidden; color:white;}
+.vEvtLabel img									{max-width:16px; max-height:16px; margin-left:5px;}
 .vEvtBlock[data-ispast='true'] .vEvtLabel		{opacity:0.75;}/*événements passés*/
 .vCellDay .vEvtLabel							{font-size:0.85rem; white-space:nowrap;}/*white-space : texte sur une seule ligne*/
-.vEvtConfirmOldDate								{opacity:0.5; margin-bottom:7px;}
-.vEvtConfirmOldDate img							{visibility:hidden;}/*1er arrowRight masqué"*/
 .vEvtDrag										{z-index:200!important; box-shadow:var(--box_shadow_hover)!important;}/*Evt en cours de déplacement*/
 
 /*****    RESPONSIVE LARGE*/
@@ -367,8 +367,15 @@ ready(function(){
 	.vCalHeaderRight							{min-width:auto; width:auto;}
 	.vCalHeaderRight>span						{display:inline-block; line-height:35px; vertical-align:middle;}
 	.vCalHeaderRight img						{width:26px; height:26px;}
-	.vEvtBlock									{overflow:hidden; padding-right:3px;}
-	.vCalHeader .personImgSmall, .vEvtBlock .menuContextLaunchFloat {display:none!important;}/*Masque les icone des users, les dates des evt, le bouton burger des evt*/
+	.vEvtBlock 									{touch-action:none;}/*Pas de scroll durant le drag & drop d'evt*/
+	.vCalHeader .personImgSmall, .vMonthTable .vPublicHolidayLabel, .vEvtBlock .menuContext, .vEvtBlock.vEvtLabelHM	{display:none!important;}/*Masque: Img du vCalHeader + Jour férié + menuContext + Label H:M*/
+}
+/*****    RESPONSIVE SMALL*/
+@media screen and (max-width:499px){
+	.vWeekScroller .vEvtLabel							{font-size:0.8rem!important;}
+	:is(.vMonthTable,.vWeekHeaderAllday) .vEvtBlock		{min-height:18px; padding:1px!important;}/*EVT sur une ligne*/
+	:is(.vMonthTable,.vWeekHeaderAllday) .vEvtLabel		{font-size:0.7rem;}/*annule "ellipsis"*/
+	:is(.vMonthTable,.vWeekHeaderAllday) .vEvtBlock :is(.vEvtLabelHour,.menuContextFloat)	{display:none!important;}
 }
 
 /* IMPRESSION */
@@ -377,7 +384,7 @@ ready(function(){
 	html, body										{background-image:none!important;}/*surcharge*/
 	body											{-webkit-print-color-adjust:exact; print-color-adjust:exact;}/*conserve les couleurs des evts*/
 	.vCalMain, .vWeekHeader, .vWeekHeaderAllday, .vWeekTable, .vMonthHeader, .vMonthTable	{min-width:1200px!important; max-width:1200px!important; max-height:100%!important;}
-	.vEvtBlock										{padding:2px!important; line-height:12px!important; font-size:12px!important; }
+	.vEvtBlock										{padding:2px; line-height:12px!important; font-size:12px!important; }
 	.vCalMain										{box-shadow:none;}
 	.vCalMain:not(:last-child)						{page-break-after:always;}/*saut de page après chaque agenda (sauf le dernier)*/
 	.vCalHeader>div									{padding-block:15px; font-size:1.2rem;}
@@ -442,7 +449,7 @@ ready(function(){
 
 			<!--EVTS PROPRIO-->
 			<?php if(Ctrl::$curUser->isUser()){ ?>
-			<div class="menuLine" onclick="lightboxOpen('?ctrl=calendar&action=MyEvents')" <?= Txt::tooltip("CALENDAR_evtAutorInfo") ?>>
+			<div class="menuLine" onclick="lightboxOpen('index.php?ctrl=calendar&action=MyEvents')" <?= Txt::tooltip("CALENDAR_evtAutorInfo") ?>>
 				<div class="menuIcon"><img src="app/img/edit.svg"></div>
 				<div><?= Txt::trad("CALENDAR_evtAutor") ?></div>
 			</div>
@@ -457,7 +464,7 @@ ready(function(){
 			<?php } ?>
 
 			<!--CALENDRIER MOIS VIA LE DATEPICKER-->
-			<?= $displayMode!="month" ? '<hr><div id="datepickerCalendar"></div>' : null ?>
+			<hr><div id="datepickerCalendar"></div>
 		</div>
 	</div>
 
@@ -510,10 +517,10 @@ ready(function(){
 				</div>
 				<!--PERIODE AFFICHEE  +  PRECEDENT/SUIVANT  +  MENU CONTEXT MONTHS/YEARS-->
 				<div class="vCalHeaderCenter">
-					<span class="vCalPrevNext vCalPrev" onclick="redir('index.php?ctrl=calendar&curTime=<?= $timePrev ?>')" <?= Txt::tooltip("CALENDAR_periodPrev") ?>><img src="app/img/arrowLeft.svg"></span>
+					<span class="vCalPrevNext" onclick="redir('index.php?ctrl=calendar&curTime=<?= $timePrev ?>')" <?= Txt::tooltip("CALENDAR_periodPrev") ?>><img src="app/img/arrowLeft.svg"></span>
 					<span class="vCalHeaderMonthLabel menuContextLaunch" for="monthsYearsMenu<?= $tmpCal->typeId ?>"><?= ucfirst($monthLabel) ?></span>
 					<?php if(!empty($monthsYearsMenu))  {echo "<div class='menuContext' id='monthsYearsMenu".$tmpCal->typeId."'><div id='monthsYearsMenuContainer'>".$monthsYearsMenu."</div></div>";} ?>
-					<span class="vCalPrevNext vCalNext" onclick="redir('index.php?ctrl=calendar&curTime=<?= $timeNext ?>')" <?= Txt::tooltip("CALENDAR_periodNext") ?>><img src="app/img/arrowRight.svg"></span>
+					<span class="vCalPrevNext" onclick="redir('index.php?ctrl=calendar&curTime=<?= $timeNext ?>')" <?= Txt::tooltip("CALENDAR_periodNext") ?>><img src="app/img/arrowRight.svg"></span>
 				</div>
 				
 				<!--PROPOSER/AJOUTER UN EVT  +  "AUJOURD'HUI"  +  AFFICHAGE MONTH/WEEK/ETC-->

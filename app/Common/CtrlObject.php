@@ -84,7 +84,7 @@ class CtrlObject extends Ctrl
 	/********************************************************************************************************
 	 * VUE : EDITION D'UN DOSSIER
 	 ********************************************************************************************************/
-	public static function actionVueEditFolder()
+	public static function actionVueFolderEdit()
 	{
 		////	Charge le dossier et Controle d'accès: dossier existant / nouveau dossier
 		$curObj=Ctrl::getCurObj();
@@ -104,33 +104,32 @@ class CtrlObject extends Ctrl
 		////	Affiche la vue
 		else{
 			$vDatas["curObj"]=$curObj;
-			static::displayPage(Req::commonPath."VueEditFolder.php",$vDatas);
+			static::displayPage(Req::commonPath."VueFolderEdit.php",$vDatas);
 		}
 	}
 
 	/********************************************************************************************************
 	* VUE : EDITION DES OBJETS DE TYPE "CATEGORY" : CATEGORIES D'EVT / THEMES DE SUJET / COLONNES KANBAN
 	*********************************************************************************************************/
-	public static function actionVueEditCategory()
+	public static function actionVueCategoryEdit()
 	{
 		////	Modèle des objets (ex: "MdlTaskStatus")  &&  Droit d'ajouter un objet ?
 		$MdlObject="Mdl".ucfirst(Req::param("objectType"));
 		if($MdlObject::addRight()==false)  {static::lightboxRedir();}
-		////	Valide le formulaire : edite une des categories
+		////	Valide le formulaire d'edition d'une categorie
 		if(Tool::formControl()){
 			$curObj=Ctrl::getCurObj();
 			$curObj->editControl();
-			$_idSpaces=(in_array("allSpaces",Req::param("spaceList")))  ?  null : Txt::tab2txt(Req::param("spaceList"));
+			$_idSpaces=in_array("allSpaces",Req::param("spaceList"))  ?  null : Txt::tab2txt(Req::param("spaceList"));
 			$curObj->editRecord("title=".Db::param("title").", description=".Db::param("description").", color=".Db::param("color").", _idSpaces=".Db::format($_idSpaces));
 			Ctrl::notify("modifRecorded","success");
-			header("Location: ?ctrl=".Req::$curCtrl."&action=".Req::$curAction."&objectType=".$MdlObject::objectType);//Toujours recharger la page (mais sans "redir()")
+			self::redir("index.php?ctrl=object&action=VueCategoryEdit&objectType=".Req::param("objectType"));//Redir et reload la liste!
 		}
-		////	Liste des objets à afficher (+ nouvel objet)  &&  Liste des espaces de l'user courant  &&  Préfixe des traduction
+		////	Affiche la vue : liste des categories + liste des espaces + préfixe des traduction
 		$vDatas["categoriesList"]=$MdlObject::catList("edit");
 		$vDatas["spaceList"]=Ctrl::$curUser->spaceList();
 		$vDatas["tradModulePrefix"]=strtoupper($MdlObject::moduleName);
-		////	Affiche la vue
-		static::displayPage(Req::commonPath."VueEditCategory.php",$vDatas);
+		static::displayPage(Req::commonPath."VueCategoryEdit.php",$vDatas);
 	}
 
 	/********************************************************************************************************

@@ -76,7 +76,8 @@ class CtrlUser extends Ctrl
 		////	Récupère l'objet et controle l'accès et le Nb max  d'utilisateurs
 		$curObj=Ctrl::getCurObj();
 		$curObj->editControl();
-		if($curObj->isNew() && MdlUser::usersQuotaOk()==false)  {static::lightboxRedir();}
+		$isNew=$curObj->isNew();//Nouvel objet : avant editRecord() et le nouvel _id
+		if($isNew==true && MdlUser::usersQuotaOk()==false)  {static::lightboxRedir();}
 		////	Valide le formulaire
 		if(Tool::formControl()){
 			//Enregistre & recharge l'objet
@@ -101,7 +102,7 @@ class CtrlUser extends Ctrl
 					}
 				}
 				//Affectation par défaut à l'espace courant  => si nouvel objet sans affectation définies & affichage "espace" & pour un espace dans lequel tous les users ne sont pas affectés
-				if($curObj->isNewRecord() && Req::isParam("spaceAffect")==false && $_SESSION["displayUsers"]=="space" && self::$curSpace->allUsersAffected()==false)
+				if($isNew==true && Req::isParam("spaceAffect")==false && $_SESSION["displayUsers"]=="space" && self::$curSpace->allUsersAffected()==false)
 					{Db::query("INSERT INTO ap_joinSpaceUser SET _idSpace=".Ctrl::$curSpace->_id.", _idUser=".$curObj->_id.", accessRight=1");}
 				//Création d'user : envoi des credentials par email 
 				if(Req::isParam("notifMail") && Req::isParam("mail"))  {$curObj->createCredentialsMail(Req::param("password"));}
@@ -367,24 +368,17 @@ class CtrlUser extends Ctrl
 	{
 		////	Droit d'editer/ajouter un groupe?
 		if(MdlUserGroup::addRight()==false)  {static::lightboxRedir();}
-		////	Valide le formulaire : edit un groupe
+		////	Valide le formulaire d'édition d'un groupe
 		if(Tool::formControl()){
 			$curObj=Ctrl::getCurObj();
 			$curObj->editControl();
 			$curObj->editRecord("title=".Db::param("title").", _idSpace=".Ctrl::$curSpace->_id.", _idUsers=".Db::formatTab2txt(Req::param("userList")));
-			static::lightboxRedir();
+			Ctrl::notify("modifRecorded","success");
+			self::redir("index.php?ctrl=user&action=VueEditUserGroup");//Redir et reload la liste!
 		}
-		////	Users et groupes de l'espace (en 1er un nouveau groupe "vierge")
+		////	Affiche la vue : liste groupes et users de l'espace
+		$vDatas["groupList"]=array_merge(MdlUserGroup::userGroupList(Ctrl::$curSpace), [new MdlUserGroup()]);
 		$vDatas["usersList"]=Ctrl::$curSpace->getUsers();
-		$vDatas["groupList"]=array_merge([new MdlUserGroup()], MdlUserGroup::userGroupList(Ctrl::$curSpace));
-		foreach($vDatas["groupList"] as $tmpKey=>$tmpGroup){
-			if($tmpGroup->editRight()==false)	{unset($vDatas["groupList"][$tmpKey]);}
-			else{
-				$tmpGroup->tmpId=$tmpGroup->typeId;
-				$tmpGroup->createdBy=($tmpGroup->isNew()==false)  ?  Txt::trad("createdBy")." ".$tmpGroup->autorLabel()  :  null;
-			}
-		}
-		////	Affiche la page
 		static::displayPage("VueEditUserGroup.php",$vDatas);
 	}
 

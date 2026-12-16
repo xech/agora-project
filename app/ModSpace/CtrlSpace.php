@@ -35,8 +35,9 @@ class CtrlSpace extends Ctrl
 		$curObj->editControl();
 		////	Valide le formulaire
 		if(Tool::formControl()){
-			////	Enregistre & recharge l'objet
-			$oldSpaceName=($curObj->isNewRecord()==false)  ?  $curObj->name  :  null;
+			////	Enregistre les modifs
+			$isNew=$curObj->isNew();									//Nouvel objet : avant editRecord() et le nouvel _id
+			$oldSpaceName=($isNew==false)  ?  $curObj->name  :  null;	//Ancien objet : retient l'ancien nom de l'espace (cf nom de l'agenda partagé)
 			$curObj=$curObj->editRecord("name=".Db::param("name").", description=".Db::param("description").", public=".Db::param("public").", `password`=".Db::param("password").", userInscription=".Db::param("userInscription").", userInscriptionNotify=".Db::param("userInscriptionNotify").", usersInvitation=".Db::param("usersInvitation").", wallpaper=".Db::param("wallpaper"));
 			////	Affectations des users
 			if(Ctrl::$curUser->isSpaceAdmin()){
@@ -59,14 +60,14 @@ class CtrlSpace extends Ctrl
 				Db::query("INSERT INTO ap_joinSpaceModule SET _idSpace=".$curObj->_id.", moduleName=".Db::format($moduleName).", `rank`=".$rank.", options=".Db::format($options));
 			}
 			////	Nouvel espace : Creation de l'agenda partagé de l'espace (affectation par défaut : lecture pour les users de l'espace)
-			if($curObj->isNewRecord() && in_array("calendar",Req::param("moduleList")) && Req::isParam("calendar_options") && in_array("createSpaceCalendar",Req::param("calendar_options"))){
+			if($isNew==true && in_array("calendar",Req::param("moduleList")) && Req::isParam("calendar_options") && in_array("createSpaceCalendar",Req::param("calendar_options"))){
 				$newCalendar=new MdlCalendar();
 				$newCalendar=$newCalendar->editRecord("title=".Db::format($curObj->name).", description=".Db::format(Txt::trad("CALENDAR_sharedCalendarDescription")).", type='ressource'");
 				Db::query("INSERT INTO ap_objectTarget SET objectType='calendar', _idObject=".$newCalendar->_id.", _idSpace=".$curObj->_id.", target='spaceUsers', accessRight='1.5'");
 			}
-			////	Modif d'espace : synchronise le nom de l'agenda partagé et ajoute au besoin "agenda partagé de l'espace"
-			elseif(!empty($oldSpaceName) && in_array("calendar",Req::param("moduleList"))){
-				Db::query("UPDATE ap_calendar SET title=".Db::format($curObj->name).", description=".Db::format(Txt::trad("CALENDAR_sharedCalendarDescription"))." WHERE title=".Db::format($oldSpaceName));
+			////	Modif d'espace : Update le nom et description de l'agenda partagé
+			elseif($isNew==false && in_array("calendar",Req::param("moduleList"))){
+				Db::query("UPDATE ap_calendar SET title=".Db::format($curObj->name).", description=".Db::format(Txt::trad("CALENDAR_sharedCalendarDescription"))." WHERE type='ressource' AND title=".Db::format($oldSpaceName));
 			}
 			//Ferme la page
 			static::lightboxRedir();

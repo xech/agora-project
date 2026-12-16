@@ -44,32 +44,34 @@ class MdlDashboardPoll extends MdlObject
 
 	/**************************************************************************************************************************************************************
 	 * STATIC : SONDAGES À AFFICHER
-	 * $mode =>  "votedNb" : Nb de sondages votés  ||  "toVoteWithNews" : Sondages non votésaffichés avec les news  ||  "scroll" : Affichage infinite scroll
+	 * $mode =>  "toVoteWithNews" = SONDAGES NON VOTÉS (AVEC LES NEWS)  ||  "votedNb" = NB DE VOTES  ||  "scroll" = SONDAGES DE L'AFFICHAGE PRINCIPAL (INFINITE SCROLL)
 	 **************************************************************************************************************************************************************/
 	public static function getPolls($mode, $pollsOffset=0)
 	{
-		////	Affiche uniquement les sondages votés ?
+		////	SWITCH L'AFFICHAGE DES SONDAGES VOTÉS UNIQUEMENT
 		if(empty($_SESSION["pollsVotedOnly"]) || Req::isParam("pollsVotedOnly"))
 			{$_SESSION["pollsVotedOnly"]=(Req::param("pollsVotedOnly")=="true");}
-		////	Selection SQL  (filtre si besoin les votés / non votés)
-		$sqlSelect=static::sqlDisplay();
-		if($mode=="votedNb" || $_SESSION["pollsVotedOnly"]==true || $mode=="toVoteWithNews"){
+		////	SELECTION DES OBJETS À AFFICHER
+		$sqlDisplay=static::sqlDisplay();
+		////	SELECTION FILTRE :  SONDAGES NON VOTÉS (AVEC LES NEWS)  /  SONDAGES VOTÉS UNIQUEMENT  /  NB DE VOTES
+		if($mode=="toVoteWithNews"|| $_SESSION["pollsVotedOnly"]==true || $mode=="votedNb" ){
 			$selector=($mode=="toVoteWithNews")  ?  "NOT IN"  :  "IN";
-			$sqlSelect.=" AND _id ".$selector." (select _idPoll as _id from ap_dashboardPollResponseVote where _idUser=".Ctrl::$curUser->_id.")";
+			$sqlDisplay.=" AND _id ".$selector." (SELECT _idPoll as _id FROM ap_dashboardPollResponseVote WHERE _idUser=".Ctrl::$curUser->_id.")";
 		}
-		////	Nb de sondages déjà votés
-		if($mode=="votedNb"){
-			return Db::getVal("SELECT count(*) FROM ".static::dbTable." WHERE ".$sqlSelect);
+		////	SONDAGES NON VOTÉS ET AFFICHÉS AVEC LES NEWS (LES + VOTÉS/POPULAIRES EN 1ER)
+		if($mode=="toVoteWithNews"){
+			$sqlNbVotes="SELECT COUNT(*) FROM ap_dashboardPollResponseVote T2 WHERE T2._idPoll=T1._id";//sous-requête corrélée
+			$sqlQuery="SELECT T1.*, (".$sqlNbVotes.") AS nbVotes  FROM ap_dashboardPoll T1  WHERE ".$sqlDisplay." AND toVoteWithNews IS NOT NULL  ORDER BY nbVotes DESC, dateCrea DESC  LIMIT 10 OFFSET 0";
+			return Db::getObjTab(static::objectType, $sqlQuery);
 		}
-		////	Sondages non votés et affichés avec les news (sondages les plus populaires en premier, via "nbVotes")
-		elseif($mode=="toVoteWithNews"){
-			$sqlGroupBy="GROUP BY _id, title, description, dateEnd, multipleResponses, toVoteWithNews, publicVote, dateCrea, _idUser, dateModif, _idUserModif";//Tous les champs dans 'T1' doivent être dans le 'GROUP BY' (cf. "sql_mode=only_full_group_by" du "my.cnf")
-			return Db::getObjTab(static::objectType, "SELECT T1.*, COUNT(T2._idResponse) as nbVotes  FROM ap_dashboardPoll T1 LEFT JOIN ap_dashboardPollResponseVote T2 ON T1._id=T2._idPoll  WHERE ".$sqlSelect." AND toVoteWithNews IS NOT NULL  ".$sqlGroupBy."  ORDER BY nbVotes DESC, T1.dateCrea DESC  LIMIT 10 OFFSET 0");
+		////	NB DE SONDAGES DÉJÀ VOTÉS
+		elseif($mode=="votedNb"){
+			return Db::getVal("SELECT count(*) FROM ".static::dbTable." WHERE ".$sqlDisplay);
 		}
-		////	Sondages de l'infinite scroll (par 10)
+		////	SONDAGES DE L'AFFICHAGE PRINCIPAL (INFINITE SCROLL)
 		else{
-			$sqlLimit="LIMIT 10 OFFSET ".((int)$pollsOffset * 10);
-			return Db::getObjTab(static::objectType, "SELECT * FROM ".static::dbTable." WHERE ".$sqlSelect." ".static::sqlSort()." ".$sqlLimit);
+			$sqlQuery="SELECT * FROM ".static::dbTable." WHERE ".$sqlDisplay." ".static::sqlSort()." LIMIT 10 OFFSET ".((int)$pollsOffset * 10);
+			return Db::getObjTab(static::objectType, $sqlQuery);
 		}
 	}
 
@@ -86,19 +88,23 @@ class MdlDashboardPoll extends MdlObject
 	 ********************************************************************************************************/
 	public function getResponses($orderByNbVotes=false)
 	{
+		////	RÉPONSES DU SONDAGE, AVEC LE NB DE VOTES RESPECTIFS
 		if($this->_responseList===null){
-			//Réponses du sondage (trié par "rank"), avec pour chaque réponse : le nb de votes ("GROUP BY") et auquel cas le chemin du fichier
-			$this->_responseList=Db::getTab("SELECT T1.*, COUNT(T2._idResponse) as nbVotes  FROM ap_dashboardPollResponse T1 LEFT JOIN ap_dashboardPollResponseVote T2 ON T1._id=T2._idResponse  WHERE T1._idPoll=".$this->_id."  GROUP BY _id, _idPoll, label, `rank`, fileName  ORDER BY `rank` ASC");//Tous les champs dans 'T1' doivent être dans le 'GROUP BY' (cf. "sql_mode=only_full_group_by" du "my.cnf")
-			foreach($this->_responseList as $tmpKey=>$tmpResponse){
-				if(!empty($tmpResponse["fileName"])){
-					$this->_responseList[$tmpKey]["filePath"]=$this->responseFilePath($tmpResponse);
-					$this->_responseList[$tmpKey]["fileUrlDownload"]="index.php?ctrl=dashboard&action=ResponseDownloadFile&typeId=".$this->typeId."&_idResponse=".$tmpResponse["_id"];
+			$sqlNbVotes="SELECT COUNT(*) FROM ap_dashboardPollResponseVote T2 WHERE T2._idResponse=T1._id";//sous-requête corrélée
+			$sqlQuery="SELECT T1.*, (".$sqlNbVotes.") AS nbVotes  FROM ap_dashboardPollResponse T1  WHERE T1._idPoll=".$this->_id."  ORDER BY `rank` ASC";
+			$this->_responseList=Db::getTab($sqlQuery);
+			////	REPONSE AVEC UN FICHIER : AJOUTE LE PATH
+			foreach($this->_responseList as $tmpKey=>$response){
+				if(!empty($response["fileName"])){
+					$this->_responseList[$tmpKey]["filePath"]=$this->responseFilePath($response);
+					$this->_responseList[$tmpKey]["fileUrlDownload"]="index.php?ctrl=dashboard&action=ResponseDownloadFile&typeId=".$this->typeId."&_idResponse=".$response["_id"];
 				}
 			}
 		}
-		//Tri par défaut ("rank") OU par nombre de votes
-		if($orderByNbVotes==false || function_exists("array_column")==false)	{return $this->_responseList;}
-		else{
+		////	TRI PAR DÉFAUT ("RANK")  ||  TRI PAR NOMBRE DE VOTES
+		if($orderByNbVotes==false || function_exists("array_column")==false){
+			return $this->_responseList;
+		}else{
 			$responseList=$this->_responseList;
 			$columnToSort=array_column($this->_responseList,"nbVotes");//Colonne où porte le tri
 			array_multisort($columnToSort,SORT_DESC,$responseList);//Tri le tableau
@@ -112,8 +118,8 @@ class MdlDashboardPoll extends MdlObject
 	public function getResponse($_idResponse)
 	{
 		//Parcourt la liste des réponses et renvoie la réponse demandée
-		foreach($this->getResponses() as $tmpResponse){
-			if($tmpResponse["_id"]==$_idResponse)  {return $tmpResponse;}
+		foreach($this->getResponses() as $response){
+			if($response["_id"]==$_idResponse)  {return $response;}
 		}
 	}
 
@@ -198,9 +204,10 @@ class MdlDashboardPoll extends MdlObject
 	 ********************************************************************************************************/
 	public function delete()
 	{
-		//Supprime chaque reponses du sondage
-		foreach($this->getResponses() as $tmpResponse)	{$this->deleteResponse($tmpResponse["_id"],true);}
-		//Supprime l'objet lui-même
+		////	SUPPRIME CHAQUE REPONSES DU SONDAGE
+		foreach($this->getResponses() as $response)
+			{$this->deleteResponse($response["_id"],true);}
+		////	SUPPRIME L'OBJET LUI-MÊME
 		parent::delete();
 	}
 
@@ -210,41 +217,34 @@ class MdlDashboardPoll extends MdlObject
 	 ********************************************************************************************************/
 	public function deleteResponse($_idResponse, $forceDelete=false)
 	{
-		//On supprime les votes de la réponse, Puis supprime la réponse elle-même
-		if($this->editRight() && ($forceDelete==true || $this->votesNb($_idResponse)==0))
-		{
-			//Supprime en bdd
+		////	SUPPRIME LES VOTES DE LA RÉPONSE, PUIS SUPPRIME LA RÉPONSE ELLE-MÊME
+		if($this->editRight() && ($forceDelete==true || $this->votesNb($_idResponse)==0)){
+			// SUPPRIME EN BDD
 			Db::query("DELETE FROM ap_dashboardPollResponseVote WHERE _idPoll=".$this->_id." AND _idResponse=".Db::format($_idResponse));
 			Db::query("DELETE FROM ap_dashboardPollResponse		WHERE _idPoll=".$this->_id." AND _id=".Db::format($_idResponse));
-			//Supprime le fichier si besoin
+			// SUPPRIME LE FICHIER SI BESOIN
 			$this->deleteReponseFile($_idResponse);
 		}
 	}
 
 	/********************************************************************************************************
-	 * PATH DU FICHIER D'UNE RÉPONSE ($tmpResponse : "_id" + "fileName" nécessaires)
+	 * PATH DU FICHIER D'UNE RÉPONSE ($response : "_id" + "fileName" nécessaires)
 	 ********************************************************************************************************/
-	public function responseFilePath($tmpResponse)
+	public function responseFilePath($response)
 	{
-		return PATH_MOD_DASHBOARD.$tmpResponse["_id"].".".File::extension($tmpResponse["fileName"]);
+		return PATH_MOD_DASHBOARD.$response["_id"].".".File::extension($response["fileName"]);
 	}
 
-	/********************************************************************************************************
-	 * AFFICHAGE DU FICHIER D'UNE RÉPONSE ($tmpResponse : "_id" + "fileName" + "fileUrlDownload" nécessaires)
-	 ********************************************************************************************************/
-	public function responseFileDiv($tmpResponse)
+	/*******************************************************************************************************************************
+	 * RÉPONSE : IMAGE À AFFICHER  ||  FICHIER À TÉLÉCHARGER
+	 * $response : "_id" + "fileName" + "fileUrlDownload"
+	 *******************************************************************************************************************************/
+	public function responseFileDiv($response)
 	{
-		if(!empty($tmpResponse["fileName"])){
-			////	Image avec un lien pour l'afficher
-			if(File::isType("editorImage",$tmpResponse["fileName"])){
-				$responseFileDiv='<a href="'.$this->responseFilePath($tmpResponse).'" data-fancybox="images" '.Txt::tooltip($tmpResponse["fileName"]).'><img src="'.$this->responseFilePath($tmpResponse).'"></a>';
-			}
-			////	Nom du fichier avec un lien de téléchargement
-			else{
-				$responseFileDiv='<a href="'.$tmpResponse["fileUrlDownload"].'" '.Txt::tooltip("download").'><img src="app/img/attachment.svg"> '.$tmpResponse["fileName"].'</a>';
-			}
-			////	Retour l'image
-			return "<div class='vPollsResponseFile'>".$responseFileDiv."</div>";
+		if(!empty($response["fileName"])){
+			if(File::isType("editorImage",$response["fileName"]))	{$fileTag='<img src="'.$this->responseFilePath($response).'" class="fancyboxImages" '.Txt::tooltip($response["fileName"]).'>';}
+			else													{$fileTag='<a href="'.$response["fileUrlDownload"].'" '.Txt::tooltip("download").'><img src="app/img/attachment.svg"> '.$response["fileName"].'</a>';}
+			return "<div class='vPollsResponseFile'>".$fileTag."</div>";
 		}
 	}
 
@@ -253,9 +253,9 @@ class MdlDashboardPoll extends MdlObject
 	 ********************************************************************************************************/
 	public function deleteReponseFile($_idResponse)
 	{
-		$tmpResponse=$this->getResponse($_idResponse);
-		if(!empty($tmpResponse["fileName"]) && is_file($this->responseFilePath($tmpResponse))){
-			$isDeleted=unlink($this->responseFilePath($tmpResponse));
+		$response=$this->getResponse($_idResponse);
+		if(!empty($response["fileName"]) && is_file($this->responseFilePath($response))){
+			$isDeleted=unlink($this->responseFilePath($response));
 			if($isDeleted==true)  {Db::query("UPDATE ap_dashboardPollResponse SET fileName=null WHERE _idPoll=".$this->_id." AND _id=".Db::format($_idResponse));}
 			return $isDeleted;
 		}

@@ -77,21 +77,19 @@ function folderMove(newFolderId){
 	if($context=="move")  {echo '<form action="index.php" method="post" id="folderTreeForm">';}
 
 	////	AFFICHE CHAQUE DOSSIER DE L'ARBORESCENCE
-	foreach(Ctrl::$curRootFolder->folderTree() as $tmpFolder)
-	{
+	foreach(Ctrl::$curRootFolder->folderTree() as $folder){
 		//Tooltip
-		if($tmpFolder->isRootFolder() && Ctrl::$curUser->isSpaceAdmin())		{$folderTooltip=Txt::trad("rootFolderTooltip");}
-		elseif(strlen($tmpFolder->name)>70 || !empty($tmpFolder->description))	{$folderTooltip=$tmpFolder->name."<hr>".$tmpFolder->description;}
-		else																	{$folderTooltip=null;}
+		$labelLimit=60;
+		$folderTooltip=(strlen($folder->name)>$labelLimit || !empty($folder->description))  ?  $folder->name."<hr>".$folder->description  :  null;
 		//Style && Actions Js && Input de changement de dossier conteneur (jamais le dossier courant!)
-		$isCurFolder=($tmpFolder->_id==Ctrl::$curContainer->_id);
+		$isCurFolder=($folder->_id==Ctrl::$curContainer->_id);
 		$folderLabelClass=($isCurFolder==true)   ?  'linkSelect'  :  null;
-		$folderLabelActionJs=($context=="nav")   ?  'redir(\''.$tmpFolder->getUrl().'\')'  :  'folderMove('.$tmpFolder->_id.')';
-		$folderLabelCheckbox=($context=="move" && $isCurFolder==false)  ?  '<input type="checkbox" name="newFolderId" class="vNewFolderId" value="'.$tmpFolder->_id.'" disabled>'  :  null;
+		$folderLabelActionJs=($context=="nav")   ?  'redir(\''.$folder->getUrl().'\')'  :  'folderMove('.$folder->_id.')';
+		$folderLabelCheckbox=($context=="move" && $isCurFolder==false)  ?  '<input type="checkbox" name="newFolderId" class="vNewFolderId" value="'.$folder->_id.'" disabled>'  :  null;
 		//Affiche le dossier
-		echo '<div class="vTreeFolder" data-folderid="'.$tmpFolder->_id.'" data-parent-folderid="'.$tmpFolder->_idContainer.'" data-folder-tree-level="'.$tmpFolder->treeLevel.'" '.Txt::tooltip($folderTooltip).'>
-				<div class="vTreeFolderIcon" onclick="folderTreeDisplay('.$tmpFolder->_id.',true)"><img src="app/img/arrowLabel.svg" class="vIconOpen"><img src="app/img/folder.svg" class="vIconFolder"></div>
-				<div class="vTreeFolderLabel '.$folderLabelClass.'" onclick="'.$folderLabelActionJs.'">'.Txt::reduce($tmpFolder->name,80).$folderLabelCheckbox.'</div>
+		echo '<div class="vTreeFolder" data-folderid="'.$folder->_id.'" data-parent-folderid="'.$folder->_idContainer.'" data-folder-tree-level="'.$folder->treeLevel.'" '.Txt::tooltip($folderTooltip).'>
+				<div class="vTreeFolderIcon" onclick="folderTreeDisplay('.$folder->_id.',true)"><img src="app/img/arrowLabel.svg" class="vIconOpen"><img src="app/img/folder.svg" class="vIconFolder"></div>
+				<div class="vTreeFolderLabel '.$folderLabelClass.'" onclick="'.$folderLabelActionJs.'">'.Txt::reduce($folder->name,$labelLimit).$folderLabelCheckbox.'</div>
 			  </div>';
 	}
 

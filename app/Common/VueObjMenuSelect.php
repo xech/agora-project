@@ -12,7 +12,7 @@ ready(function(){
 	 * Click d'un .objContainer : sélectionne l'objet  ("off()" annule les triggers précédents si relance de "mainTriggers()")
 	 ********************************************************************************************************************************/
 	if(!isMobile()){
-		$(".objContainer:has(.objSelectBox)").off("click").on("click",function(){
+		$(".objContainer:has(.objSelectCheckbox)").off("click").on("click",function(){
 			objSelectSwitch(this.getAttribute("data-uniqId"));
 		});
 	}
@@ -20,8 +20,8 @@ ready(function(){
 	/**********************************************************************************************************
 	 * Affiche / Masque le menu de sélection
 	 **********************************************************************************************************/
-	$(".objSelectBox").on("change",function(){
-		if($(".objSelectBox:checked").length>0)	{$("#objSelectMenu").slideDown();}
+	$(".objSelectCheckbox").on("change",function(){
+		if($(".objSelectCheckbox:checked").length>0)	{$("#objSelectMenu").slideDown();}
 		else									{$("#objSelectMenu").slideUp();}
 	});
 
@@ -31,7 +31,7 @@ ready(function(){
 	$("div[data-select-action]").on("click", function(){
 		let selectAction=this.getAttribute("data-select-action");
 		let urlRedir=this.getAttribute("data-select-url");
-		let objSelector=".objSelectBox:checked";
+		let objSelector=".objSelectCheckbox:checked";
 		//// Vérif s'il y a des objets sélectionnés
 		if($(objSelector).length>0){
 			//// Affiche le nombre d'objets sélectionnés  &&  Ajoute les "objectsTypeId" dans l'url 
@@ -64,6 +64,12 @@ ready(function(){
 </script>
 
 
+<style>
+#objSelectMenu							{display:none; background:var(--bg_select);}/*menu de selection d'objets*/
+#objSelectMenu div[data-select-action]	{cursor:pointer;}/*Menu d'options des objets sélectionnés*/
+</style>
+
+
 <div id="objSelectMenu" class="miscContainer">
 	<!--"TELECHARGER LES FICHIERS"-->
 	<?php if(Req::$curCtrl=="file"){ ?>
@@ -75,9 +81,9 @@ ready(function(){
 
 	<!--"VOIR SUR UNE CARTE"-->
 	<?php if(Req::$curCtrl=="user" || Req::$curCtrl=="contact"){ ?>
-	<div class="menuLine link" data-select-action="map" data-select-url="?ctrl=misc&action=PersonsMap" <?= Txt::tooltip("mapShowTooltip") ?> >
+	<div class="menuLine link" data-select-action="map" data-select-url="?ctrl=misc&action=MapLocation" <?= Txt::tooltip("mapLocationTooltip") ?> >
 		<div class="menuIcon"><img src="app/img/map.svg"></div>
-		<div><?= Txt::trad("mapShow") ?></div>
+		<div><?= Txt::trad("mapLocation") ?></div>
 	</div>
 	<?php } ?>
 
@@ -106,13 +112,13 @@ ready(function(){
 	<?php } ?>
 
 	<!--"SELECTIONNER TOUT"-->
-	<div class="menuLine link" onclick="$('.objSelectBox').prop('checked',true);">
+	<div class="menuLine link" onclick="$('.objSelectCheckbox').prop('checked',true);">
 		<div class='menuIcon'><img src="app/img/checkAll.svg"></div>
 		<div><?= Txt::trad("selectAll") ?></div>
 	</div>
 
 	<!--"INVERSER LA SELECTION"-->
-	<div class="menuLine link" onclick="$('.objSelectBox').prop('checked',false);">
+	<div class="menuLine link" onclick="$('.objSelectCheckbox').prop('checked',false);">
 		<div class='menuIcon'><img src="app/img/checkNone.svg"></div>
 		<div><?= Txt::trad("selectNone") ?></div>
 	</div>

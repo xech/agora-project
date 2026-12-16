@@ -1,9 +1,9 @@
 <style>
-#bodyLightbox			{max-width:1000px;}
+#bodyLightbox			{max-width:850px;}
 .vLogsRow				{display:table-row;}
 .vLogsRow>div			{display:table-cell; padding:6px;}
 .vLogAction,.vLogUser	{width:120px;}
-.vLogDate				{width:200px;}
+.vLogDate				{width:150px;}
 .vLogAction img			{max-height:16px;}
 .vNoLogs				{padding:15px; text-align:center;}
 
@@ -25,7 +25,7 @@
 		$logoLog=(preg_match("/(add|modif)/i",$tmpLog["action"]))  ?  "edit"  :  "eye";
 		echo "<div class='vLogsRow lineHover'>
 				<div class='vLogAction'><img src='app/img/".$logoLog.".svg'> ".ucfirst(Txt::trad("LOG_".$tmpLog["action"]))."</div>
-				<div class='vLogDate'>".Txt::dateLabel("default",$tmpLog["timestamp"])."</div>
+				<div class='vLogDate'>".Txt::dateLabel("dateTime",$tmpLog["timestamp"])."</div>
 				<div class='vLogUser'>".Ctrl::getObj("user",$tmpLog["_idUser"])->getLabel()."</div>
 				<div>".$tmpLog["comment"]."</div>
 			  </div>";

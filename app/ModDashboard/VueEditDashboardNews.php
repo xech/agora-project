@@ -18,10 +18,11 @@ ready(function(){
 
 
 <style>
-#bodyLightbox			{max-width:900px;}
+#bodyLightbox			{max-width:850px;}
 #newsOptions			{margin-top:22px; text-align:center;}
 #newsOptions>div		{display:inline-block; line-height:30px; margin-right:20px;}
-.dateBegin, .dateEnd	{width:180px;}/*surcharge pour afficher les placeholders*/
+.dateBegin, .dateEnd	{width:160px;}/*surcharge pour afficher les placeholders*/
+.dateBegin::placeholder, .dateEnd::placeholder	{padding-left:0px; font-size:0.85rem;}
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
 	#newsOptions>div		{display:block; margin-bottom:20px;}
@@ -32,7 +33,7 @@ ready(function(){
 
 <form action="index.php" method="post" id="mainForm" enctype="multipart/form-data">
 	
-	<!--TITRE MOBILE-->
+	<!--TITRE DE LIGHTBOX-->
 	<?= $curObj->lightboxTitle("DASHBOARD_addNews") ?>
 
 	<!--DESCRIPTION -->

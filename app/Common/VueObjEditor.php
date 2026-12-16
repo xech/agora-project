@@ -3,6 +3,22 @@
 	<script>
 	ready(function(){
 		/******************************************************************************************
+		*	STYLE CSS DU CONTENU DE L'EDITEUR
+		*******************************************************************************************/
+		let contentStyle=`	.mce-content-body			{margin:12px; font-size:15px; <?= Ctrl::$agora->skin=='black' ? 'background:#2c2c2c;color:#ddd;' : 'background:#fcfcfc;color:#333;' ?>}/*Contenu de l'éditeur*/
+							.mce-content-body::before	{padding-left:5px; color:#999999!important;}	/*idem ::placeholder*/
+							p							{margin-block:3px;}								/*paragraphes*/
+							a							{text-decoration:none;}							/*href*/
+							img[src*='svg']				{width:20px; height:20px;}						/*images svg : idem app.css*/
+							.attachedFileTag			{max-width:100%;}								/*Image/vidéo/Mp3 inséré dans l'éditeur*/
+							video.attachedFileTag		{width:600px; height:400px;}
+							audio.attachedFileTag		{width:600px; height:100px;}
+							@media screen and (max-width:499px){										/*****    RESPONSIVE SMALL*/
+								.mce-content-body	{margin:10px 5px; font-size:18px;}
+							}
+						`;
+
+		/******************************************************************************************
 		*	INIT L'EDITEUR TINYMCE POUR LA DESCRIPTION  (cf "$curObj::descriptionEditor")
 		*******************************************************************************************/
 		tinymce.init({
@@ -12,9 +28,9 @@
 			placeholder: "<?= Txt::trad("description") ?>",									//Placeholder du textarea (text par défaut)
 			language:"<?= Txt::trad("EDITORLANG") ?>",										//Langue du menu de l'éditeur
 			skin: "<?= Ctrl::$agora->skin=="black" ? "tinymce-5-dark" : "tinymce-5" ?>",	//Menus de l'editeur
-			content_css:"app/Common/js-css-<?= Req::appVersion()."/".(Ctrl::$agora->skin=="black"?"editorBlack.css":'editorWhite.css') ?>",//Contenu/text dans l'éditeur
+			content_style:contentStyle,														//Style CSS du contenu de l'éditeur
 			width: "100%",																	//Largeur de l'éditeur
-			min_height:(<?= $toggleButton==true?150:250 ?>),								//Hauteur par défaut de l'éditeur
+			min_height:250,																	//Hauteur par défaut de l'éditeur
 			convert_urls: false,															//Urls des liens : ne pas les convertir en "relatives"
 			menubar: false,																	//Pas de "menubar" en haut de l'éditeur (menu déroulant)
 			paste_as_text: true,															//Coller en texte brut (evite les erreurs de code)
@@ -167,12 +183,12 @@
 
 <!--TEXTAREA/DESCRIPTION : LABEL TOOGLE-->
 <?php if($toggleButton==true){ ?>
-	<div id="textareaToogle" onclick="$('#textareaDiv').slideToggle()">
+	<div class="textareaToogle" onclick="$('.textareaDiv').slideToggle()">
 		<img src="app/img/description.svg"> <label><?= Txt::trad("description") ?> <img src="app/img/arrowDown.svg"></label>
 	</div>
 <?php } ?>
 
 <!--TEXTAREA/DESCRIPTION : FIELD-->
-<div id="textareaDiv">
+<div class="textareaDiv">
 	<textarea name="description" placeholder="<?= Txt::trad("description") ?>"><?= $curObj->description ?></textarea>
 </div>

@@ -1,7 +1,7 @@
 <script>
 ready(function(){
 	/**********************************************************************************************************
-	 *	CONTROLE DU FORMULAIRE PRINCIPAL
+	 *	CONTROLE DU FORM PRINCIPAL
 	 **********************************************************************************************************/
 	$("#mainForm").on("submit", async function(event){
 		event.preventDefault();
@@ -123,7 +123,7 @@ function accessRightStyle()
 .vSpaceTable>div					{display:table-row;}
 .vSpaceTable>div>div				{display:table-cell; padding:6px; text-align:center;}
 .vSpaceHeader>div					{vertical-align:top; padding-block:10px!important;}
-.vSpaceHeader .vAffectLabel			{padding-left:10px;}/*Nom de l'espace*/
+.vSpaceHeader .vAffectLabel			{padding-left:35px;}/*Nom de l'espace*/
 .vAffectLabel						{width:300px; text-align:left!important; cursor:pointer;}/*Label d'une target*/
 .vAffectLabel img					{margin-right:8px;}
 .vAffectBox							{width:70px;}/*colonne des checkboxes*/
@@ -230,7 +230,7 @@ function accessRightStyle()
 
 			<!--CHECKBOX PRINCIPALE-->
 			<input type="checkbox" name="notifMail" value="1" onchange="$('#notifMailOptions').slideToggle()" id="boxNotifMail">
-			<label for="boxNotifMail" <?= Txt::tooltip($notifMailTooltip) ?>><?= Txt::trad("EDIT_notifMail2") ?></label>
+			<label <?= Txt::tooltip($notifMailTooltip) ?> for="boxNotifMail"><?= $curObj->tradObj("EDIT_notifMail2") ?></label>
 
 			<!--BLOCK DES OPTIONS-->
 			<div id="notifMailOptions">

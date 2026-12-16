@@ -12,8 +12,8 @@
  */
  class MdlCategory extends MdlObject
 {
-	const dbParentTable=null;
-	const dbParentField=null;
+	const dbParentTable=null;	//Table des catégories :  ap_taskStatus / ap_calendarCategory / ap_forumTheme
+	const dbParentField=null;	//Nom du champ dans la table de l'objet :  _idStatus / _idCat / _idTheme
 	public static $requiredFields=["title"];
 	public static $sortFields=["title@asc","title@desc"];
 
@@ -28,12 +28,12 @@
 	}
 
 	/********************************************************************************************************
-	 * TITRE ET COULEUR DE L'OBJET
+	 * SURCHARGE : TITRE ET COULEUR DE L'OBJET
 	 ********************************************************************************************************/
-	public function getLabel()
+	public function getLabel($maxSize=50)
 	{
-		if($this->allCategories==true)	{return '<span class="categoryColor categoryColorAll">&nbsp;</span>'.Txt::trad(static::tradPrefix."_CAT_showAll");}
-		else							{return '<span class="categoryColor" style="background:'.$this->color.'">&nbsp;</span>'.ucfirst($this->title);}
+		if($this->allCategories==true)	{return '<img src="app/img/categories.svg" class="categoryColorImg">'.Txt::trad(static::tradPrefix."_CAT_showAll");}
+		else							{return '<span class="categoryColor" style="background:'.$this->color.'">&nbsp;</span>'.Txt::reduce(ucfirst($this->title),$maxSize);}
 	}
 
 	/********************************************************************************************************
@@ -81,23 +81,33 @@
 		$vDatas["tradPrefix"]=static::tradPrefix;
 		$vDatas["categoryList"]=static::catList();
 		$vDatas["_idCategoryFilter"]=$_SESSION["_idCategoryFilter"][static::objectType] ?? null;//catégorie affichée
-		if(static::addRight())	{$vDatas["urlEditObjects"]="index.php?ctrl=object&action=VueEditCategory&objectType=".static::objectType;}									
+		if(static::addRight())	{$vDatas["urlEditObjects"]="index.php?ctrl=object&action=VueCategoryEdit&objectType=".static::objectType;}									
 		return Ctrl::getVue(Req::commonPath."VueCategoryMenu.php",$vDatas);
 	}
 
 	/********************************************************************************************************
-	 * INPUT <SELECT> DE LA CATEGORIE : FORMULAIRE D'ÉDITION D'UN OBJET (TASK, EVT, ETC)
+	 * INPUT <SELECT> DE LA CATEGORIE : ÉDITION D'UN OBJET  TASK / EVT / THEME 
 	 ********************************************************************************************************/
 	public static function selectInput($_idCategory)
 	{
-		//Affiche un input <select> pour définir la catégorie du $curObj
 		$categoryList=static::catList("select",$_idCategory);
 		if(!empty($categoryList)){
-			$vDatas["tradPrefix"]=static::tradPrefix;
-			$vDatas["categoryList"]=$categoryList;
-			$vDatas["dbParentField"]=static::dbParentField;		//Champ de la catégorie, dans la table de l'objet parent : _idStatus, _idCategory, _idTheme, etc
-			$vDatas["_idCategory"]=(!empty($_SESSION["_idCategoryFilter"][static::objectType]))  ?  $_SESSION["_idCategoryFilter"][static::objectType]  :  $_idCategory;	//cat. affichée  || cat. de l'objet édité
-			return Ctrl::getVue(Req::commonPath."VueCategorySelect.php",$vDatas);
+			////	Categorie courante (Ex: thème du nouveu sujet)
+			if(!empty($_SESSION["_idCategoryFilter"][static::objectType]))
+				{$_idCategory=$_SESSION["_idCategoryFilter"][static::objectType];}
+			////	Liste les categories
+			$options=null;
+			foreach($categoryList as $category){
+				$selected=($category->_id==$_idCategory)  ?  'selected'  :  null;
+				$options.='<option value="'.$category->_id.'" data-bgcolor="'.$category->color.'" '.$selected.'>'.$category->title.'</option>';
+			}
+			////	Retourne le <select>  et  lance selectBgColor() via trigger("change")
+			return '<img src="app/img/categories.svg">
+					<select name="'.static::dbParentField.'" id="selectInputCategory">
+						<option value="">'.Txt::trad(static::tradPrefix."_CAT_undefined").' :</option>
+						'.$options.'
+					</select>
+					<script> ready(function(){  $("#selectInputCategory").trigger("change");  }); </script>';
 		}
 	}
 

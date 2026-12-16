@@ -222,8 +222,9 @@ class MdlUser extends MdlPerson
 	public function delete()
 	{
 		if($this->deleteRight()){
+			////	Supprime l'image de profile
 			if($this->isProfileImg())  {unlink($this->pathProfileImg());}
-			// Suppression des tables de jointures et tables annexes
+			////	Suppression des tables de jointures et tables annexes
 			Db::query("DELETE FROM ap_joinSpaceUser			WHERE _idUser=".$this->_id);
 			Db::query("DELETE FROM ap_objectTarget			WHERE target=".Db::format("U".$this->_id));
 			Db::query("DELETE FROM ap_userLivecouter		WHERE _idUser=".$this->_id);
@@ -232,11 +233,11 @@ class MdlUser extends MdlPerson
 			Db::query("DELETE FROM ap_userPreference		WHERE _idUser=".$this->_id);
 			Db::query("DELETE FROM ap_objectLike			WHERE _idUser=".$this->_id);
 			Db::query("UPDATE ap_userGroup					SET _idUsers=REPLACE(_idUsers,'@@".$this->_id."@@','')");
-			//Suppr l'agenda perso
+			////	Suppr l'agenda perso
 			$objCalendar=Ctrl::getObj("calendar", Db::getLine("SELECT * FROM ap_calendar WHERE type='user' AND _idUser=".$this->_id));
-			$objCalendar::$isUserDelete=true;//Suppression d'agenda perso via "MdlCalendar::deleteRight()"
+			$objCalendar::$adminDeleteRight=true;//Suppression de l'agenda perso par l'admin : cf deleteRight() du MdlCalendar
 			$objCalendar->delete();
-			//Suppr l'user
+			////	Suppression finale de l'user
 			parent::delete();
 		}
 	}
@@ -321,10 +322,13 @@ class MdlUser extends MdlPerson
 		$sqlFields=trim(trim($sqlFields),",");																					//Prépare la requete
 		$sqlFields.=", `login`=".Db::format($login);																			//Ajoute le login
 		if(!empty($clearPassword))  {$sqlFields.=", `password`=".Db::format(password_hash($clearPassword,PASSWORD_DEFAULT));}	//Ajoute le password
+		$isNew=$this->isNew();																									//Nouvel objet : avant editRecord() et le nouvel _id
 		$reloadedObj=parent::editRecord($sqlFields);																			//Enregistre les champs  &&  Reload l'user
-		if($reloadedObj->isNewRecord()){																						//Nouvel User -> paramétrage de base :
+		if($isNew==true){																										//Nouvel User -> paramétrage de base :
 			Db::query("INSERT INTO ap_userMessenger SET _idUserMessenger=".$reloadedObj->_id.", allUsers=1");					//Affecte l'user à tout le monde sur le messenger
-			Db::query("INSERT INTO ap_calendar SET _idUser=".$reloadedObj->_id.", type='user'");								//Créé l'agenda, même si l'agenda est désactivé par défaut
+			$newCalendar=Ctrl::getObj("calendar", 0);																			//Créé l'agenda de l'user (même s'il est désactivé dans le profil utilisateur)
+			$newCalendar=$newCalendar->editRecord("type='user'");																//Enregistre l'agenda du utilisateur ('dateCrea' et '_idUser' : ajoutés automatiquement)
+			$newCalendar->editRecord("_idUser=".$reloadedObj->_id);																//Modif _idUser pour qu'il corresponde au nouvel utilisateur, et non l'user courant
 			if(!empty($spaceId)){																								//Affecte l'user à un Espace
 				$tmpSpace=Ctrl::getObj("space",$spaceId);
 				if($tmpSpace->allUsersAffected()==false)  {Db::query("INSERT INTO ap_joinSpaceUser SET _idSpace=".(int)$spaceId.", _idUser=".$reloadedObj->_id.", accessRight=1");}
@@ -416,7 +420,7 @@ class MdlUser extends MdlPerson
 		////	"Visibilité sur la messagerie"
 		if($this->editRight()){
 			$options["objOptions"][]=[
-				"actionJs"=>"lightboxOpen('?ctrl=user&action=userEditMessenger&typeId=".$this->typeId."')",
+				"actionJs"=>"lightboxOpen('index.php?ctrl=user&action=userEditMessenger&typeId=".$this->typeId."')",
 				"iconSrc"=>"chat.svg",
 				"label"=>Txt::trad("USER_livecounterVisibility")
 			];

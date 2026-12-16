@@ -13,11 +13,11 @@
 #menuContextMain .editButton					{visibility:hidden; float:right; cursor:pointer; margin-left:15px;}
 #menuContextMain .menuLine:hover .editButton	{visibility:visible;}
 #headerBarRight									{text-align:right;}
-.vHeaderModule									{display:inline-block; min-width:70px; margin-block:3px; padding:3px 8px; border:1px solid transparent; text-align:center;}/*min-width: largeurs uniformes*/
+.vHeaderModule									{display:inline-block; min-width:75px; margin-block:3px; padding:3px; border:1px solid transparent; text-align:center;}/*min-width: largeurs uniformes*/
 .vHeaderModule img[src*='svg']					{width:24px; height:24px;}/*flat icons*/
 .vHeaderModule img[src*='png']					{width:28px; height:28px;}/*old icons*/
-.vHeaderModule label							{display:block; margin-top:3px;}
-.vHeaderModuleCurrent, .vHeaderModule:hover		{background:var(--headerMenuBackground); transition:background 0.4s; border:1px solid var(--headerMenuBorder); border-radius:10px;}
+.vHeaderModule label							{display:block; margin-top:4px;}
+.vHeaderModuleCurrent, .vHeaderModule:hover		{background:var(--headerMenuBackground); transition:all 0.4s; color:var(--color_select); border:1px solid var(--headerMenuBorder); border-radius:10px;}
 .vHeaderModuleCurrent img[src*='svg']			{filter:var(--icon_blue);}
 #headerBar>div:is(#menuContextMainDiv,#headerBarRightMobile)	{display:none;}/*surcharge "#headerBar>div"*/
 
@@ -26,7 +26,6 @@
 @media screen and (max-width:1199px){
 	#headerBarLeft, #headerBarRightMobile		{font-size:1.1em; white-space:nowrap;}/*Label de l'espace et du module courant. "nowrap" pour laisser les labels sur une seule ligne et pas éclater l'affichage!*/
 	#headerBarRightMobile						{display:table-cell!important; text-align:right;}/*surcharge "#headerBar>div"*/
-	#headerBarRightMobile img[src*='menu.svg']	{transform:scaleX(-1);}/*inverse l'image*/
 	#headerSpaceLabel							{max-width:40%; line-height:25px!important;}/*aligner les labels avec menu.svg*/
 	#menuContextMain,#menuContextMain>div		{display:block; padding:0px;}
 	#menuContextMain>div						{padding-block:15px;}
@@ -68,7 +67,7 @@
 				<div>
 
 					<!--RECHERCHER-->
-					<div class="menuLine" onclick="lightboxOpen('?ctrl=misc&action=Search')" <?= Txt::tooltip("searchOnSpace") ?>>
+					<div class="menuLine" onclick="lightboxOpen('index.php?ctrl=misc&action=Search')" <?= Txt::tooltip("searchOnSpace") ?>>
 						<div class="menuIcon"><img src="app/img/search.svg"></div>
 						<div><?= Txt::trad("search") ?></div>
 					</div>
@@ -85,14 +84,14 @@
 					<?php if(Ctrl::$curUser->isUser()){ ?>
 						<!--VALIDATION D'INSCRIPTION D'USERS-->
 						<?php if($userInscriptionValidate==true){ ?>
-						<div class="menuLine pulsate" onclick="lightboxOpen('?ctrl=user&action=UserInscriptionValidate');" <?= Txt::tooltip("userInscriptionValidateTooltip") ?>>
+						<div class="menuLine pulsate" onclick="lightboxOpen('index.php?ctrl=user&action=UserInscriptionValidate');" <?= Txt::tooltip("userInscriptionValidateTooltip") ?>>
 							<div class="menuIcon"><img src="app/img/subscribe.svg"></div>
 							<div><?= Txt::trad("userInscriptionValidate") ?></div>
 						</div>
 						<?php } ?>
 						<!--ENVOI D'INVITATION-->
 						<?php if(Ctrl::$curUser->sendInvitationRight()){ ?>
-						<div class="menuLine" onclick="lightboxOpen('?ctrl=user&action=SendInvitation');" <?= Txt::tooltip("USER_sendInvitationTooltip") ?>>
+						<div class="menuLine" onclick="lightboxOpen('index.php?ctrl=user&action=SendInvitation');" <?= Txt::tooltip("USER_sendInvitationTooltip") ?>>
 							<div class="menuIcon"><img src="app/img/mail.svg"></div>
 							<div><?= Txt::trad("USER_sendInvitation") ?></div>
 						</div>
@@ -110,7 +109,7 @@
 						</div>
 						<!--CONFIG DU MESSENGER-->
 						<?php if(MdlUser::agoraMessengerEnabled()){ ?>
-						<div class="menuLine" onclick="lightboxOpen('?ctrl=user&action=UserEditMessenger&typeId=<?= Ctrl::$curUser->typeId ?>');">
+						<div class="menuLine" onclick="lightboxOpen('index.php?ctrl=user&action=UserEditMessenger&typeId=<?= Ctrl::$curUser->typeId ?>');">
 							<div class="menuIcon"><img src="app/img/chat.svg"></div>
 							<div><?= Txt::trad("USER_livecounterVisibility") ?></div>
 						</div>
@@ -149,7 +148,7 @@
 				<div>
 					<?php
 					////	AFFICHE CHAQUE ESPACE
-					foreach($spaceList as $tmpSpace){
+					foreach(Ctrl::$curUser->spaceList() as $tmpSpace){
 						$spaceLabelClass=$spaceSwitchTrad=null;
 						if($tmpSpace->isCurSpace())	{$spaceLabelClass='lineSelect';}
 						else						{$spaceSwitchTrad=Txt::trad("HEADER_spaceSwitch")."<hr>";}
@@ -213,27 +212,30 @@
 		<div id="headerBarRight">
 			<!--MODULES DE L'ESPACE-->
 			<?php
-			foreach($moduleList as $tmpMod){
+			foreach(Ctrl::$curSpace->moduleList() as $tmpMod){
 				if($tmpMod["moduleName"]==static::moduleName)	{$curModClass='vHeaderModuleCurrent';  $curModLabel='<label>'.$tmpMod["label"].'</label>';}	//Module courant
 				else											{$curModClass=null;}																		//Autres modules
 				$modCurIcon='app/img/'.$tmpMod["moduleName"].'/'.(!empty(Ctrl::$agora->moduleIconFlat)?'icon.svg':'icon.png');								//Icone svg / Grande png (old)
 			?>
-				<div onclick="redir('<?= $tmpMod['url'] ?>')" class="vHeaderModule <?= $curModClass ?>" <?= Txt::tooltip($tmpMod["description"]) ?> >
-					<img src="<?= $modCurIcon ?>"><label><?= $tmpMod["label"] ?></label>
-				</div>
+				<a href="<?= $tmpMod['url'] ?>">
+					<div class="vHeaderModule <?= $curModClass ?>" <?= Txt::tooltip($tmpMod["description"]) ?> >
+						<img src="<?= $modCurIcon ?>">
+						<label><?= $tmpMod["label"] ?></label>
+					</div>
+				</a>
 			<?php } ?>
 			
 			<!--MENU MESSENGER-->
 			<?php if(Ctrl::$curUser->messengerEnabled()){ ?>
 				<div onclick="messengerDisplay('all')" class="vHeaderModule" id="headerModuleMessenger" <?= Txt::tooltip("MESSENGER_MODULE_DESCRIPTION") ?> >
-					<img src="app/img/chat.svg"><label><?= Txt::trad("MESSENGER_MODULE_NAME") ?></label>
+					<img src="app/img/<?= (!empty(Ctrl::$agora->moduleIconFlat)?'chat.svg':'chat.png') ?>"><label><?= Txt::trad("MESSENGER_MODULE_NAME") ?></label>
 				</div>
 			<?php } ?>
 		</div>
 
 		<!--MENU MOBILE : LABEL DU MODULE COURANT-->
 		<div id="headerBarRightMobile" class="menuContextLaunch" for="headerBarRight"><?= !empty($curModLabel) ? $curModLabel : 'Menu' ?>
-			<img src="app/img/menu.svg">
+			<img src="app/img/menuDot.svg">
 		</div>
 
 

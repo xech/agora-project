@@ -2,7 +2,7 @@
 	<?php
 	////	Icone du dossier parent (mobile)
 	if(Req::isMobile() && $curFolder->isRootFolder()==false)
-		{echo '<div class="pathMenuHome" onclick="redir(\''.$curFolder->containerObj()->getUrl().'\')"><img src="app/img/home.svg"></div>';}
+		{echo '<div class="pathMenuHome" onclick="redir(\''.$curFolder->containerObj()->getUrl().'\')"><img src="app/img/back.svg"></div>';}
 	////	Chemin/path jusqu'au dossier courant
 	$curFolderPath=$curFolder->folderPath("object");
 	foreach($curFolderPath as $tmpKey=>$tmpFolder){
@@ -11,7 +11,7 @@
 		$folderLink=($curFolder->_id!=$tmpFolder->_id)  ?  "onclick=\"redir('".$tmpFolder->getUrl()."')\""  :  null;	//Lien vers le dossier (sauf dossier courant)
 		$contextMenu=($curFolder->isRootFolder()==false && Req::isMobile()==false && $curFolder->_id==$tmpFolder->_id)  ?  $tmpFolder->contextMenu(["launcherPosition"=>"inline"])  :  null;
 		echo '<div '.$folderLink.' '.Txt::tooltip($tmpFolder->description).'>
-				<img src="app/img/'.$leftIcon.'">'.Txt::reduce($tmpFolder->name,40).' '.$contextMenu.'
+				<img src="app/img/'.$leftIcon.'">&nbsp;'.Txt::reduce($tmpFolder->name,40).' '.$contextMenu.'
 			  </div>';
 	}
 	////	Ajout d'élément / dossier
