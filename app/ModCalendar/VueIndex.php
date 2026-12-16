@@ -343,7 +343,7 @@ ready(function(){
 .vWeekScroller .vEvtBlock						{padding:5px; position:absolute;}					/*EVT du semainier (tester evt de 15mn)*/
 .vWeekScroller .vEvtLabel						{font-size:0.9rem!important;}						/*EVT label du semainier*/
 .vWeekScroller .vEvtBlockSuperposed				{box-shadow:0px 0px 2px black;}						/*EVT superposés du semainier*/
-.vEvtBlock .menuContextFloat					{padding:0px; background:transparent!important;}
+.vEvtBlock .menuContextFloat					{top:1px!important; padding:0px!important; background:transparent!important;}/*surcharge*/
 .vEvtBlock .menuContextFloat img				{width:16px; height:16px; filter:brightness(180%);}
 .vEvtLabel										{line-height:16px!important; overflow:hidden; color:white;}
 .vEvtLabel img									{max-width:16px; max-height:16px; margin-left:5px;}

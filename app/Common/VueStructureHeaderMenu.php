@@ -119,13 +119,6 @@
 							<div class="menuIcon"><img src="app/img/logout.svg"></div>
 							<div><?= Txt::trad("disconnectSpace") ?></div>
 						</div>
-						<!--SWITCH D'ESPACE-->
-						<?php if(Req::connectSpaceSwitch()){ ?>
-						<div class="menuLine" onclick="confirmRedir('<?= Req::connectSpaceSwitchUrl() ?>','<?= addslashes($connectSpaceSwitchLabel) ?>');">
-							<div class="menuIcon"><img src="app/img/switch.svg"></div>
-							<div><?= Txt::trad("connectSpaceSwitch") ?></div>
-						</div>
-						<?php } ?>
 						<!--OPTIONS ADMIN GENERAL-->
 						<?php if(Ctrl::$curUser->isGeneralAdmin()){ ?>
 							<hr>
@@ -138,6 +131,13 @@
 							<div class="menuLine">
 								<div class="menuIcon"><img src="app/img/setting.svg"></div>
 								<div><a href="index.php?ctrl=agora"><?= Txt::trad("AGORA_generalSettings") ?></a></div>
+							</div>
+						<?php } ?>
+						<!--SWITCH D'ESPACE-->
+						<?php if(Req::connectSpaceSwitch()){ ?>
+							<div class="menuLine" onclick="confirmRedir('<?= Req::connectSpaceSwitchUrl() ?>','<?= addslashes($connectSpaceSwitchLabel) ?>');" <?=  Txt::tooltip("connectSpaceSwitchTooltip") ?>>
+								<div class="menuIcon"><img src="app/img/switch.svg"></div>
+								<div><?= $connectSpaceSwitchLabel ?></div>
 							</div>
 						<?php } ?>
 					<?php } ?>

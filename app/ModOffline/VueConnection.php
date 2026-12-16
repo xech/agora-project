@@ -210,7 +210,9 @@ ready(function(){
 				<?php } ?>
 				<!--SWITCH D'ESPACE-->
 				<?php if(Req::connectSpaceSwitch()){ ?>
-					<button onclick="redir('<?= Req::connectSpaceSwitchUrl() ?>')"><img src="app/img/switch.svg"><?= Txt::trad("connectSpaceSwitch") ?></button>
+					<button onclick="redir('<?= Req::connectSpaceSwitchUrl() ?>')" <?=  Txt::tooltip("connectSpaceSwitchTooltip") ?>>
+						<img src="app/img/switch.svg"><?= Txt::trad("connectSpaceSwitch") ?>
+					</button>
 				<?php } ?>
 			</div>
 		<?php } ?>

@@ -95,8 +95,8 @@ class Trad extends Txt
 			"connectAuto"=>"Mantente conectado",
 			"connectAutoTooltip"=>"Recordar mis datos de inicio de sesión para la conexión automática",
 			"gOAuthUserUnknown"=>"no está registrado en el espacio",
-			"connectSpaceSwitch"=>"Conectarse a otro espacio",
-			"connectSpaceSwitchInfo"=>"Cambiar a un espacio de trabajo distinto a",
+			"connectSpaceSwitch"=>"Salir del espacio",//.."myspace"
+			"connectSpaceSwitchTooltip"=>"Salir del espacio o cambiar a otro espacio de Omnispace",
 			"guestAccess"=>"Iniciar sesión como invitado",
 			"guestAccessTooltip"=>"Iniciar sesión en este espacio como invitado",
 			"publicSpacePasswordError"=>"Contraseña incorrecta",

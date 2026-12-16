@@ -358,7 +358,7 @@ abstract class Ctrl
 				}
 				//HeaderMenu : Liste des espaces et modules +  Inscription d'utilisateurs  +  Affichage du label des modules
 				$vDatasHeader["userInscriptionValidate"]=(count(CtrlUser::userInscriptionValidate())>0);
-				$vDatasHeader["connectSpaceSwitchLabel"]=Req::connectSpaceSwitch()  ?  Txt::trad('connectSpaceSwitchInfo',true).' '.(Req::isHost()?HOST_DOMAINE:null)  :  null;
+				$vDatasHeader["connectSpaceSwitchLabel"]=Txt::trad("connectSpaceSwitch").' '.(Req::isHost() ? HOST_DOMAINE : null);
 				$vDatas["headerMenu"]=self::getVue(Req::commonPath."VueStructureHeaderMenu.php",$vDatasHeader);
 				//Messenger (cf. "CtrlMisc::actionMessengerUpdate()")
 				if(self::$curUser->messengerEnabled())  {$vDatas["messenger"]=self::getVue(Req::commonPath."VueStructureMessenger.php");}

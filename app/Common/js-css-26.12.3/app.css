@@ -159,7 +159,7 @@ a:hover, [onclick]:hover, .link:hover, label:hover, option:hover, .linkSelect, .
 .menuContextLaunch								{display:inline-block;}/*launcher "inline" du menu context*/
 .menuContext									{display:none; position:absolute; z-index:300; text-align:left; cursor:default; padding:10px; overflow-y:auto; border:var(--border); border-radius:var(--border_radius_max);}/*cursor 'default' pour pas prendre celui des .objBlocks (cf. modFile)*/
 #bodyLightbox .menuContext						{overflow-y:visible; max-height:1000px!important;}/*Affiche le menu en toute hauteur dans les lightbox : cf lightboxResize()*/
-.menuContextLabel								{text-align:center; padding-block:5px;}/*label principal du menu context (cf. VueObjMenuContext)*/
+.menuContextLabel								{text-align:center; padding:5px 10px 0px 10px;}/*label principal du menu context (cf. VueObjMenuContext)*/
 .menuContext .menuLine							{min-width:200px;}
 .menuContext .menuLine:not(.menuLineSpecific)	{white-space:nowrap;}/*pas de retour à la ligne (sauf options spécifiques : affectations d'agendas, etc)*/
 .menuContextTxtLeft								{width:90px; min-width:90px; padding-right:10px; vertical-align:top!important;}/*Auteur, Droits d'accès, etc*/
@@ -173,11 +173,11 @@ a:hover, [onclick]:hover, .link:hover, label:hover, option:hover, .linkSelect, .
 .objSelectCheckbox, .menuContextFloat, .menuLikeComment			{position:absolute; z-index:50;}
 .objSelectCheckbox							   					{top:4px; left:2px; width:23px!important; height:23px!important;}/*Checkbox de selection*/
 body:not(:has(.objSelectCheckbox:checked)) .objSelectCheckbox	{display:none;}/*Affiche toutes les checkboxes si ya au moins un objet sélectionné*/
-.menuContextFloat, .menuLikeComment								{padding:5px; text-align:center; border-radius:var(--border_radius_max);}/*menu context + likes/comments*/
-.objContainer:hover :is(.menuContextFloat, .menuLikeComment)	{background:var(--bg_container);}/*.objContainer survolés : ajoute un background*/
-.menuContextFloat												{top:5px; right:0px;}/*menu context*/
+.menuContextFloat, .menuLikeComment								{padding:4px; text-align:center; border-radius:var(--border_radius_max);}/*menu context + likes/comments*/
+.objContainer:hover :is(.menuContextFloat,.menuLikeComment) 	{background:var(--bg_container);}/*.objContainer survolés : ajoute un background*/
+.menuContextFloat												{top:3px; right:0px;}/*menu context*/
 .menuContextObjRecent											{filter:var(--icon_blue);}/*objet créé récemment : blue*/
-.menuLikeComment												{top:40px; right:0px; width:35px; padding-inline:0px;}/*width limité pour afficher en colonne les likes/comments*/
+.menuLikeComment												{top:40px; right:0px; width:35px; padding-inline:0px!important;}/*width limité pour afficher en colonne les likes/comments*/
 .objLines .menuLikeComment										{top:0px; right:35px;}/*Affichage "ligne" : replace à gauche du menu context*/
 .menuLikeComment>div:first-child								{margin-bottom:8px;}/*séparation likes/comments*/
 .menuLikeComment img											{width:18px; height:18px;}/*surcharge des svg*/
