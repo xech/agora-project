@@ -89,7 +89,7 @@ function formControl(){
 	<!--NOTIF MAIL DE CREATION D'USER-->
 	<?php if(empty($curObj->_id) && Tool::mailEnabled()){ ?>
 	<div class="objField">
-		<div><label for="notifMail"><img src="app/img/mail.svg"><?= Txt::trad("EDIT_notifMail2") ?></label></div>
+		<div><label for="notifMail"><img src="app/img/mail.svg"><?= Txt::trad("EDIT_notifMail") ?></label></div>
 		<div><input type="checkbox" name="notifMail" id="notifMail" value="1" checked='checked'></div>
 	</div>
 	<?php } ?>

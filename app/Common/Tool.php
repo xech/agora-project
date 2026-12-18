@@ -21,9 +21,8 @@ class Tool
 	 * ENVOI D'UN MAIL
 	 * ***************
 	 * $options des mails ("in_array()" pour les tests)
-	 * -"hideRecipients":	Masque les destinataires du mail : ajoute tout le monde en copie caché via "AddBCC()"
+	 * -"hideRecipients":	Masque les destinataires du mail : ajoute tout le monde en copie cachée (BCC)
 	 * -"addReplyTo":		Ajoute l'email de l'expériteur dans le "replyTo"
-	 * -"receptionNotif":	Demande un accusé de réception pour l'user/expéditeur
 	 * -"noFooter": 		Masque le footer du message (la signature) : label de l'expéditeur, lien vers l'espace, logo du footer de l'espace
 	 * -"noNotify": 		Pas de "notify()" concernant le succès ou l'échec de l'envoi du mail
 	 * -"objectNotif": 		Affiche "L'email de notification a bien été envoyé"  au lieu de  "L'email a bien été envoyé" (cf notif d'edition d'un objet)
@@ -33,6 +32,10 @@ class Tool
 	 ********************************************************************************************************/
 	public static function sendMail($mailsTo, $subject, $message, $options=null, $attachedFiles=null)
 	{
+		////	Verif que l'expediteur est un user authentifié avec un email  &&  Enregistre les options en préférence (enregistre même s'il aucune option)
+		$fromUserWithMail=(isset(Ctrl::$curUser) && Ctrl::$curUser->isUser() && !empty(Ctrl::$curUser->mail));
+		if($fromUserWithMail)	{Ctrl::getPref("mailOptions",null,true);}
+
 		////	Vérifs de base && Init les options
 		if(empty($mailsTo) || empty($message))	{return false;}
 		if(empty($options))  {$options=[];}
@@ -75,30 +78,29 @@ class Tool
 			elseif($_SESSION["sendMailCounter"][date("Y-m-d-H")]>100)	{echo "100 mails maximum par heure et par personne"; exit;}		//- quota dépassé
 			else														{$_SESSION["sendMailCounter"][date("Y-m-d-H")]++;}				//- incrémente le compteur
 			if(Req::isHost())  {Host::sendMailControl($message);}																		//Controle des spambots
-			$fromUserWithMail=(isset(Ctrl::$curUser) && Ctrl::$curUser->isUser() && !empty(Ctrl::$curUser->mail));						//Verif que l'expediteur est un user authentifié avec un email
 
-			////	Email de l'user en replyTo  ||  Demande de notif de lecture
-			if($fromUserWithMail==true){
-				if(in_array("addReplyTo",$options))		{$mail->AddReplyTo(Ctrl::$curUser->mail, Ctrl::$curUser->getLabel());}	//Ajoute si besoin un "ReplyTo" avec son email (tjs en option: score des mailtesters)
-				if(in_array("receptionNotif",$options))	{$mail->ConfirmReadingTo=Ctrl::$curUser->mail;}							//Ajoute une demande de notification de lecture (envoyé à l'expéditeur du présent mail)
+			////	Email de l'user en replyTo
+			if($fromUserWithMail==true && in_array("addReplyTo",$options)){
+				$mail->AddReplyTo(Ctrl::$curUser->mail, Ctrl::$curUser->getLabel());
 			}
 
 			////	Destinataires (idUser au format text/array)
-			$mailsToNotif=null;																									//Prépare la notification finale via "notify()"
-			if($fromUserWithMail==true && in_array("hideRecipients",$options))  {$mail->AddAddress(Ctrl::$curUser->mail);}		//Destinataires masqués: ajoute l'expéditeur en email principal (tjs en option: score des mailtesters)
-			if(is_string($mailsTo))  {$mailsTo=explode(",",trim($mailsTo,","));}												//Liste des destinataires au format "array"
-			foreach((array)Req::param("specificMails") as $tmpMail){  if(Txt::isMail($tmpMail)) {$mailsTo[]=$tmpMail;}  }		//Ajoute des emails spécifiques/complémentaires
-			$mailsTo=array_unique($mailsTo);																					//Elimine les éventuels doublons
-			//Ajoute chaque destinataire en adresse principale ou BCC (Copie cachée)
-			foreach($mailsTo as $cptDest=>$tmpDest){
-				if(is_numeric($tmpDest) && isset(Ctrl::$curUser))  {$tmpDest=Ctrl::getObj("user",$tmpDest)->mail;}				//Récupère l'email d'un user
-				if(!empty($tmpDest)){																							//Email existe bien pour l'user
-					$tmpDest=filter_var($tmpDest, FILTER_SANITIZE_EMAIL);														//Enlève les espaces et caractères spéciaux (toujours!)
-					if(PHPMailer::validateAddress($tmpDest)){																	//Email Ok :
-						if($cptDest<20)			{$mailsToNotif.=", ".$tmpDest;}													//- "notify" l'email des destinataires
-						elseif($cptDest==20)	{$mailsToNotif.=", etc.";}														//- Idem (20 emails max)
-						if(in_array("hideRecipients",$options))	{$mail->AddBCC($tmpDest);}										//- ajoute l'email en copy caché
-						else									{$mail->AddAddress($tmpDest);}									//- ou ajoute l'email en clair
+			$mailsToNotif=null;																								//Prépare la notification finale via "notify()"
+			if($fromUserWithMail==true && in_array("hideRecipients",$options))  {$mail->AddAddress(Ctrl::$curUser->mail);}	//Destinataires masqués: ajoute l'expéditeur en email principal !!!!!!!!!!  DELETE EN 2027 ??
+			if(is_string($mailsTo))  {$mailsTo=explode(",",trim($mailsTo,","));}											//Destinataires au format "array"
+			foreach((array)Req::param("specificMails") as $tmpMail){														//Ajoute les emails spécifiques/complémentaires
+				if(Txt::isMail($tmpMail))	{$mailsTo[]=$tmpMail;}
+			}
+			$mailsTo=array_unique($mailsTo);																				//Elimine les doublons
+			foreach($mailsTo as $cptDest=>$tmpDest){																		//Ajoute chaque destinataire en adresse principale ou copie cachée (BCC)
+				if(is_numeric($tmpDest) && isset(Ctrl::$curUser))  {$tmpDest=Ctrl::getObj("user",$tmpDest)->mail;}			//Récupère l'email d'un user
+				if(!empty($tmpDest)){																						//Email existe bien pour l'user
+					$tmpDest=filter_var($tmpDest, FILTER_SANITIZE_EMAIL);													//Enlève les espaces et caractères spéciaux
+					if(PHPMailer::validateAddress($tmpDest)){																//Email Ok :
+						if(in_array("hideRecipients",$options))	{$mail->AddBCC($tmpDest);}									//- ou ajoute l'email en clair
+						else									{$mail->AddAddress($tmpDest);}								//- ajoute l'email en copie cachée (BCC)
+						if($cptDest<10)			{$mailsToNotif.=", ".$tmpDest;}												//- "notify" l'email des destinataires
+						elseif($cptDest==10)	{$mailsToNotif.=", etc.";}													//- Idem (10 emails max)
 					}
 				}
 			}

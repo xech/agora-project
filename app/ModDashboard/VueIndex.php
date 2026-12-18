@@ -107,12 +107,21 @@ function dashboardPollVote()
 
 <style>
 /*Menu Actualités / Sondages / Nouveaux elements*/
-:is(#pageMenu,#tabMenus) .circleNb			{margin-left:5px;}
+#containerMenus								{margin-bottom:15px; padding:0px 5px; background-color:color-mix(in srgb, var(--bg_container) 90%, transparent); border-radius:var(--border_radius_max);}/*surcharge avec opacity*/
 #tabMenus									{width:100%; table-layout:fixed;}/*largeur des cells identiques / fixes*/
-#tabMenus .option							{border-radius:var(--border_radius_max); text-align:center; line-height:22px;}
+#tabMenus :is(.option,.optionSelect)		{border-radius:var(--border_radius_max); text-align:center; padding-block:8px;}
+#tabMenus .optionSelect 					{background-color:var(--bg_container)!important; font-weight:bold;}/*surcharge*/
+:is(#pageMenu,#tabMenus) .circleNb			{margin-left:5px;}
 #contentNews,#contentPolls,#contentElems	{display:none;}/*Masque par défaut les contenus principaux*/
 .infiniteScrollHidden						{display:none;}
 .infiniteScrollLoading						{text-align:center;}
+/*****    RESPONSIVE SMALL*/
+@media screen and (max-width:499px){
+	#containerMenus							{margin-bottom:20px; padding:0px;}
+	#tabMenus								{table-layout:auto;}/*adapte la largeur des cells au contenu*/
+	#tabMenus :is(.option,.optionSelect)	{font-size:0.95rem; padding-block:12px;}
+	#tabMenus .circleNb						{margin-left:0px;}
+}
 
 /*News*/
 .vNewsContainer.objContainer			{height:auto!important; padding:15px; padding-right:35px;}/*surcharge de .objContainer : height adapté au contenu*/
@@ -127,7 +136,6 @@ function dashboardPollVote()
 .vNewsTopNews							{color:#a40;}																		/*texte "Actualité à la une"*/
 /*****    RESPONSIVE LARGE*/
 @media screen and (max-width:1199px){
-	#tabMenus							{table-layout:auto;}								/*adapte la largeur des cells au contenu*/
 	.vNewsDescription h3				{font-size:1.3rem;}									/*New par défaut*/
 	.vNewsDescription h4				{font-size:1.05rem; clear:left;}					/*Idem. "clear:left" pour aligner avec l'image float : tester width 500px*/
 	.vNewsDescription h4>img			{float:left; margin-left:0px; margin-bottom:30px;}	/*Idem*/
@@ -255,7 +263,7 @@ div.vPollsDescription:empty, .vPollsDetails:empty	{display:none;}/*masque les di
 
 		<!--MENU DU DASHBORAD-->
 		<?php if($isPolls==true || $showNewElems==true){ ?>
-			<div class="pathMenu miscContainer">
+			<div class="miscContainer" id="containerMenus">
 				<table id="tabMenus">
 					<tr>
 						<!--ACTUALITÉS-->

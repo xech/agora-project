@@ -230,13 +230,13 @@ function accessRightStyle()
 
 			<!--CHECKBOX PRINCIPALE-->
 			<input type="checkbox" name="notifMail" value="1" onchange="$('#notifMailOptions').slideToggle()" id="boxNotifMail">
-			<label <?= Txt::tooltip($notifMailTooltip) ?> for="boxNotifMail"><?= $curObj->tradObj("EDIT_notifMail2") ?></label>
+			<label <?= Txt::tooltip($notifMailTooltip) ?> for="boxNotifMail"><?= str_replace("--OBJ_AUTOR--",Ctrl::$curUser->getLabel(),$curObj->tradObj("EDIT_notifMailObj")) ?></label>
 
 			<!--BLOCK DES OPTIONS-->
 			<div id="notifMailOptions">
 
 				<!--OPTIONS DE BASE DES EMAILS-->
-				<?= MdlObject::menuSendMail() ?>
+				<?= MdlObject::mailOptions() ?>
 
 				<!--MODFILE : "Joindre les fichiers"-->
 				<?php if($curObj::objectType=="file"){ ?>

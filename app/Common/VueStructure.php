@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="<?= Txt::trad("CURLANG") ?>">
+
+
+<html lang="<?= Txt::trad("CURLANG") ?>" class="<?= (is_object(Ctrl::$agora) && Ctrl::$agora->skin=='black')?'pageBlack':'pageWhite' ?>">
 	<head>
 		<!-- AGORA-PROJECT :: UNDER THE GENERAL PUBLIC LICENSE V2 :: https://www.gnu.org -->
 		<meta charset="UTF-8">
@@ -8,8 +10,8 @@
 		<link rel="icon" type="image/png" href="app/img/favicon.png">
 		<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,<?= Req::isMobileApp()?'user-scalable=no':'maximum-scale=2.0' ?>">
 		<!--REFERENCEMENT/SEO-->
-		<title>Omnispace Agora-Project</title>
-		<meta name="application-name" content="Omnispace Agora-Project">
+		<title>Agora-Project Omnispace</title>
+		<meta name="application-name" content="Agora-Project Omnispace">
 		<meta name="application-url" content="https://www.agora-project.net">
 		<meta name="Description" content="Agora-Project : a workspace for your team to share your files, calendars, tasks and projects">
 		<!--JQUERY-->
@@ -39,53 +41,63 @@
 		<!-- JAVASCRIPT & CSS PRINCIPAUX (TJS À LA FIN)-->
 		<script src="app/Common/js-css-<?= Req::appVersion() ?>/app.js"></script>
 		<link  href="app/Common/js-css-<?= Req::appVersion() ?>/app.css" rel="stylesheet" type="text/css">
-		
-		<!--WALLPAPER FULLSIZE-->
-		<?php if(Ctrl::$isMainPage==true && isset($pathWallpaper)){ ?>
-			<style> html {background:url('<?= addslashes($pathWallpaper) ?>') no-repeat center fixed; background-size:cover;}  </style>
-		<?php } ?>
-	
-		<script>
-		////	Parametres et trads pour app.js
-		isMobileApp				=<?= Req::isMobileApp()==true ? "true" : "false" ?>;
-		fancyboxLang			=Fancybox.l10n.<?= Txt::trad("FANCYBOXLANG") ?>;	
-		valueUploadMaxFilesize	=<?= File::uploadMaxFilesize() ?>;
-		TRAD_uploadMaxFilesize	="<?= File::uploadMaxFilesize("error") ?>";
-		TRAD_confirmValidate	="<?= Txt::trad("confirmValidate") ?>";
-		TRAD_confirmCancel		="<?= Txt::trad("confirmCancel") ?>";
-		TRAD_confirmCloseForm	="<?= Txt::trad("confirmCloseForm") ?>";
-		TRAD_confirmDelete		="<?= Txt::trad("confirmDelete") ?>";
-		TRAD_confirmDeleteInfo	="<?= Txt::trad("confirmDeleteInfo") ?>";
-		TRAD_confirmDownload	="<?= Txt::trad("confirmDownload") ?>";
-		TRAD_confirmDownloadInfo="<?= Txt::trad("confirmDownloadInfo") ?>";
-		TRAD_beginEndError		="<?= Txt::trad("beginEndError") ?>";
-		TRAD_dateFormatError	="<?= Txt::trad("dateFormatError") ?>";
-		TRAD_timeFormatError	="<?= Txt::trad("timeFormatError") ?>";
-
-		ready(function(){
-			////	Affiche les notify
-			<?php foreach(Ctrl::$notify as $tmpNotif){ ?>
-				notify("<?= Txt::trad($tmpNotif["message"]) ?>","<?= $tmpNotif["type"] ?>");
-			<?php } ?>
-			////	Affiche un objet via l'url de partage ("getUrlExternal") :  Sélectionne le block via "data-typeid"  + Affiche la vue (evt/task/etc) OU le fichier via .typeIdTargetClick (image/pdf/etc)
-			<?php if(Req::isParam("typeIdTarget")){ ?>
-				setTimeout(function(){
-					$("div[data-typeid='<?= Req::param("typeIdTarget") ?>']").trigger("click").find("div[onclick*='action=Vue']:not([onclick*='VueEdit']), .typeIdTargetFile").trigger("click");
-				}, 500);//500ms minimum
-			<?php } ?>
-			////	Footer & Notify d'un host
-			<?php if(Req::isHost())  {Host::footerJsNotify();} ?>
-			////	Mobile : Bouton "+" en bas de page pour ajouter un élément
-			if(isMobile() && $(".forMobileAddElem").exist()){
-				let onclickAttr=$(".forMobileAddElem").attr("onclick");	//Attribut "onclick" du bouton principal d'ajout d'element
-				$("#mobileAddElem").show().attr("onclick",onclickAttr);	//Affiche le "+" et ajoute le "onclick"
-			}
-		});
-		</script>
 	</head>
 
 
-	<body id="<?= Ctrl::$isMainPage==true?'bodyMainPage':'bodyLightbox' ?>" class="<?= (is_object(Ctrl::$agora) && Ctrl::$agora->skin=='black')?'bodyBlack':'bodyWhite' ?>">
+	<script>
+	////	Parametres et trads pour app.js
+	isMobileApp				=<?= Req::isMobileApp()==true ? "true" : "false" ?>;
+	fancyboxLang			=Fancybox.l10n.<?= Txt::trad("FANCYBOXLANG") ?>;	
+	valueUploadMaxFilesize	=<?= File::uploadMaxFilesize() ?>;
+	TRAD_uploadMaxFilesize	="<?= File::uploadMaxFilesize("error") ?>";
+	TRAD_confirmValidate	="<?= Txt::trad("confirmValidate") ?>";
+	TRAD_confirmCancel		="<?= Txt::trad("confirmCancel") ?>";
+	TRAD_confirmCloseForm	="<?= Txt::trad("confirmCloseForm") ?>";
+	TRAD_confirmDelete		="<?= Txt::trad("confirmDelete") ?>";
+	TRAD_confirmDeleteInfo	="<?= Txt::trad("confirmDeleteInfo") ?>";
+	TRAD_confirmDownload	="<?= Txt::trad("confirmDownload") ?>";
+	TRAD_confirmDownloadInfo="<?= Txt::trad("confirmDownloadInfo") ?>";
+	TRAD_beginEndError		="<?= Txt::trad("beginEndError") ?>";
+	TRAD_dateFormatError	="<?= Txt::trad("dateFormatError") ?>";
+	TRAD_timeFormatError	="<?= Txt::trad("timeFormatError") ?>";
+
+	ready(function(){
+		////	Notify
+		<?php foreach(Ctrl::$notify as $tmpNotif){ ?>
+			notify("<?= Txt::trad($tmpNotif["message"]) ?>","<?= $tmpNotif["type"] ?>");
+		<?php } ?>
+	
+		////	"getUrlExternal" pour afficher un objet via l'url de partage :   Affiche la vue (evt/task/etc) / Affiche le fichier via .typeIdTargetClick (image/pdf/etc)
+		<?php if(Req::isParam("typeIdTarget")){ ?>
+			setTimeout(function(){
+				$(".objContainer[data-typeid='<?= Req::param("typeIdTarget") ?>']").trigger("click").find("div[onclick*='action=Vue']:not([onclick*='VueEdit']), .typeIdTargetFile").trigger("click");
+			}, 1000);//500ms minimum
+		<?php } ?>
+	
+		////	Notify + Footer d'un host
+		<?php if(Req::isHost())  {Host::footerJsNotify();} ?>
+	
+		////	Mobile : Bouton "+" en bas de page pour ajouter un élément
+		if(isMobile() && $(".forMobileAddElem").exist()){
+			let onclickAttr=$(".forMobileAddElem").attr("onclick");	//Attribut "onclick" du bouton principal d'ajout d'element
+			$("#mobileAddElem").show().attr("onclick",onclickAttr);	//Affiche le "+" et ajoute le "onclick"
+		}
+	});
+	</script>
+
+
+	<style> 
+	<?php if(isset($pathWallpaper)){ ?>
+		html	{background:url('<?= addslashes($pathWallpaper) ?>') no-repeat center fixed; background-size:cover;}  
+	<?php } ?>
+	/*****    RESPONSIVE LARGE*/
+	@media screen and (max-width:1199px){
+		html	{background:var(--bg_page)!important;}/*surcharge*/
+	}
+	</style>
+
+
+	<body id="<?= Ctrl::$isMainPage==true?'bodyMainPage':'bodyLightbox' ?>">
 	
 		<!--HEADER MENU + MAIN CONTENT + MESSENGER-->
 		<?php

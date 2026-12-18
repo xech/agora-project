@@ -41,7 +41,7 @@ fieldset li					{line-height:25px;}
 		<!--BOUTON D'INVALIDATION  &&  OPTION D'ENVOI DE NOTIFICATION PAR EMAIL-->
 		<div id="inscriptionNotify">
 			<input type="checkbox" name="inscriptionNotify" value="true" id="boxInscriptionNotify">
-			<label for="boxInscriptionNotify"><?= Txt::trad("EDIT_notifMail2") ?></label>
+			<label for="boxInscriptionNotify"><?= Txt::trad("EDIT_notifMail") ?></label>
 		</div>
 		<!--BOUTON D'INVALIDATION  /  BOUTON DE VALIDATION-->
 		<div class="submitButtonInline"><button type="submit" name="submitInvalidate" value="true"><img src="app/img/delete.svg"><?= Txt::trad("userInscriptionSelectInvalidate") ?></button></div>

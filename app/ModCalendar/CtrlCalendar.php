@@ -356,7 +356,7 @@ class CtrlCalendar extends Ctrl
 			foreach(Req::param("calendarIds") as $_idCal){											//Parcourt les agendas sélectionnés (sans "getCurObjects()", sinon on récupère pas les agendas pour "proposition")
 				$tmpCal=self::getObj("calendar", $_idCal);											//Récupère l'agenda
 				$timeSlotBusyCal=null;																//Init le TimeSlotBusy de l'agenda
-				foreach($tmpCal->evtList($timeSlotDayBegin, $timeSlotDayEnd, 0) as $tmpEvt){		//Evts sur le jour du timeSlot, avec les evts répétés ($accessRightMin=0)
+				foreach($tmpCal->evtList($timeSlotDayBegin, $timeSlotDayEnd, 0) as $tmpEvt){		//Evts sur le jour du timeSlot, avec les evts périodiques/répétés ($accessRightMin=0)
 					if(MdlCalendar::evtInPeriod($tmpEvt,$timeSlotBegin,$timeSlotEnd) && $tmpEvt->_id!=Req::param("_evtId")){	//Vérif si l'evt s'il est sur le timeSlot (sauf celui en cours d'édition : cf. modif d'evt)
 						$timeSlotBusyCal.=$tmpEvt->dateLabel().' : '.Txt::reduce($tmpEvt->title,100);
 					}
@@ -571,7 +571,7 @@ class CtrlCalendar extends Ctrl
 					"END:VTIMEZONE".$RL;
 			////	LISTE DES EVENEMENTS
 			foreach($evtList as $tmpEvt){
-				//// AJOUTE L'EVT UNE SEULE FOIS : CF EVT RÉPÉTÉ
+				//// AJOUTE L'EVT UNE SEULE FOIS : CF EVT PERIODIQUES/RÉPÉTÉS
 				if(in_array($tmpEvt->_id,$evtIcalList))	{continue;}
 				else									{$evtIcalList[]=$tmpEvt->_id;}
 				//// DEBUT/FIN DE L'EVT ("allDay"?)
@@ -609,7 +609,7 @@ class CtrlCalendar extends Ctrl
 					$calendarCategory=Ctrl::getObj("calendarCategory",$tmpEvt->_idCat);
 					$ICAL.='CATEGORIES:'.$calendarCategory->title.$RL;
 				}
-				//// EVT RÉPÉTÉS (periodType)
+				//// EVT PERIODIQUES/RÉPÉTÉS
 				if(!empty($tmpEvt->periodType)){
 					//// Chaque année / mois / jour de semaine
 					$RRULE="";
@@ -621,7 +621,7 @@ class CtrlCalendar extends Ctrl
 					}
 					//// Fin de répétition
 					if(!empty($tmpEvt->periodDateEnd))  {$RRULE.=';UNTIL='.date("Ymd",strtotime($tmpEvt->periodDateEnd));}
-					//// Ajoute la ligne rrule  +  si besoin les dates d'exceptions
+					//// Ajoute la ligne rrule  +  si besoin les dates d'exceptions sur une autre ligne
 					if(!empty($RRULE)){
 						$ICAL.='RRULE:'.$RRULE.$RL;
 						if(!empty($tmpEvt->periodDateExceptions)){

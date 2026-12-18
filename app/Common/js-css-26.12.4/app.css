@@ -1,6 +1,6 @@
 
 /**************    THEME CLAIR PAR DEFAUT*/
-:root, .bodyWhite{
+:root, .pageWhite{
 	--color:#444444;
 	--color_select:#286b97;
 	--border:solid 1px #cccccc;
@@ -15,14 +15,14 @@
 	--bg_hr:linear-gradient(90deg,#e5e5e5,#d5d5d5,#e5e5e5);
 	--box_shadow:0px 10px 20px rgba(0, 0, 0, 0.3);
 	--box_shadow_hover:0px 10px 20px rgba(0, 0, 0, 0.5);
-	--box_shadow_responsive:0px 0px 2px #888;
-	--box_shadow_responsive_light:0px 5px 5px rgba(0, 0, 0, 0.3);
+	--box_shadow_responsive:0px 2px 4px rgba(0, 0, 0, 0.3);
+	--box_shadow_responsive_headerbar:0px 2px 6px rgba(0, 0, 0, 0.4);
 	--scrollbar_bg:#eeeeee;
 	--scrollbar_bg_thumb:#888888;
 }
 /**************    THEME SOMBRE (pas @media print)*/
 @media screen {
-	.bodyBlack {
+	.pageBlack {
 		--color:#dddddd;
 		--color_select:#5298b8;
 		--border:solid 1px #444444;
@@ -35,10 +35,10 @@
 		--bg_input:#2a2a2a;
 		--bg_button:linear-gradient(#333333,#292929);
 		--bg_hr:linear-gradient(90deg,#444444,#777777,#444444);
-		--box_shadow:0px 10px 20px rgba(0, 0, 0, 0.5);
-		--box_shadow_hover:0px 10px 20px rgba(255, 255, 255, 0.4);
-		--box_shadow_responsive:0px 0px 2px #cccccc;
-		--box_shadow_responsive_light:0px 10px 10px rgba(0, 0, 0, 0.5);
+		--box_shadow:0px 10px 20px rgba(0, 0, 0, 0.3);
+		--box_shadow_hover:0px 10px 20px rgba(0, 0, 0, 0.5);
+		--box_shadow_responsive:0px 0px 3px white;
+		--box_shadow_responsive_headerbar:0px 2px 15px rgba(250, 250, 250, 0.8);
 		--scrollbar_bg:#333333;
 		--scrollbar_bg_thumb:#777777;
 	}
@@ -57,10 +57,9 @@
 
 
 /**************    PRINCIPAUX TAGS*/
-html						{background:var(--bg_page);}										/*background sous le wallpaper*/
-html, body					{color:var(--color); font-size:15px; font-family:Arial,Helvetica,sans-serif; margin:0px;}/*"font-size " du "html" pour le calcul en "rem" + "color" du "body" + réinit le margin du browser*/
+html, body					{color:var(--color); font-size:15px; font-family:Arial,Helvetica,sans-serif; margin:0px;}/*calcul du font-size en "rem" relatif au "html"  +  color relatif au html/body  +  réinit le margin du browser*/
 body *						{-webkit-tap-highlight-color:transparent; box-sizing:border-box;}	/*width avec prise en compte des borders + pas de background lors d'un "touch" (mobile)*/
-a, .link					{color:var(--color);}											/*text des liens*/
+a, .link					{color:var(--color);}												/*text des liens*/
 div							{vertical-align:top;}												/*contenu des <div> aligné verticalement*/
 span, label					{vertical-align:middle;}											/*contenu des <span> et <label> alignés*/
 img							{border:0px; vertical-align:middle;}								/*alignemment des images*/
@@ -70,13 +69,9 @@ video, audio				{max-width:100%; max-height:100%;}									/*Lecteurs video/audi
 abbr						{border-bottom: 1px dotted #777; cursor:help;}						/*idem tag <acronym>*/
 ::-webkit-scrollbar			{background:var(--scrollbar_bg); width:12px;}						/*scrollbar : background et width*/
 ::-webkit-scrollbar-thumb 	{background:var(--scrollbar_bg_thumb); border-radius:10px;}			/*Scrollbar : barre de scroll*/
-/*****    RESPONSIVE LARGE*/
-@media screen and (max-width:1199px){
-	body					{background:var(--bg_page);}/*background de la page (sans wallpaper)*/
-}
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
-	html, body				{font-size:17px;}
+	html, body				{font-size:18px;}/*tester display 375x800*/
 	::-webkit-scrollbar		{width:8px;}
 }
 
@@ -119,7 +114,7 @@ img[src*='addBlue']										{width:30px; height:30px;}						/*icones "plus"*/
 #mobileAddElem				{display:none;}
 /*****    RESPONSIVE LARGE*/
 @media screen and (max-width:1199px){
-	#headerBar																	{border-top:var(--border)!important; box-shadow:var(--box_shadow_responsive_light);}/*séparation "appBar" <> smartphone menu*/
+	#headerBar																	{border-top:var(--border)!important; box-shadow:var(--box_shadow_responsive_headerbar);}/*séparation "appBar" <> smartphone menu*/
 	#pageFull, #pageCenter, #pageMenu, #pageContent								{width:100%; max-width:100%; word-break:break-word;/*cf longues URL de modLink*/}
 	#mobileAddElem																{bottom:5px; right:5px;}/*Bouton "Plus" du footer*/
 	#mobileAddElem img															{width:50px; height:50px;}
@@ -416,8 +411,8 @@ button										{background:var(--bg_button); padding:5px 8px; border:var(--bord
 .jconfirm-buttons .btn-default					{background:var(--bg_button)!important; color:var(--color)!important;}
 .jconfirm-buttons .btn-blue						{background:var(--blue_bg)!important; color:white!important;}
 .jconfirm-buttons .btn-green					{background:#219e55!important; color:white!important;}
-.bodyWhite .confirmDeleteInfo 					{color:#400!important;}
-.bodyBlack .confirmDeleteInfo 					{color:#d88!important;}
+.pageWhite .confirmDeleteInfo 					{color:#400!important;}
+.pageBlack .confirmDeleteInfo 					{color:#d88!important;}
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
 	.jconfirm-title-c, .jconfirm-content-pane, .jconfirm-buttons	{font-size:1.1rem!important;}

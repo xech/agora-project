@@ -3,10 +3,11 @@
 CHANGELOG - HISTORIQUE DES VERSIONS 
 -----------------------------------
 
-VERSION 26.12.3
+VERSION 26.12.4
 ---------------
 Agenda : Nouvel affichage des adresses d'événements sur Google Map / OpenStreetMap
 Agenda : Amélioration du menu d'édition des événements
+Enregistrement des options d'envoi d'emails dans les préférences
 Utilisateurs : Amélioration du menu d'édition des Groupes
 Optimisation de l'édition des catégories (catégorie d'événement, thème du forum, statut de tâche)
 Optimisation des superpositions et resize des lightbox
@@ -17,6 +18,7 @@ Correction des événements "Toute la journée" et récurrents dans l'export ou 
 -----
 Calendar: New display for event addresses via Google Maps / OpenStreetMap
 Calendar: Improved event editing menu
+Saving in preferences of email sending options
 Users: Improved group editing menu
 Optimized category editing (event categories, forum topics, task statuses)
 Optimized lightbox overlays and resizing

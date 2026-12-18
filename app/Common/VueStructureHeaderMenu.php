@@ -1,6 +1,6 @@
 <style>
-.bodyWhite										{--headerMenuBorder:#e5e5e5; --headerMenuBackground:white;}
-.bodyBlack										{--headerMenuBorder:#333333; --headerMenuBackground:#383838;}
+.pageWhite										{--headerMenuBorder:#e5e5e5; --headerMenuBackground:white;}
+.pageBlack										{--headerMenuBorder:#333333; --headerMenuBackground:#383838;}
 #headerBar img[src*='menu.svg']					{margin-inline:5px;}
 #headerBarLeft									{white-space:nowrap;}/*labels sur une ligne pour pas éclater l'affichage*/
 #headerBarLeft>span								{max-width:200px; line-height:20px; overflow:hidden; text-overflow:ellipsis;}/*"ellipsis" pour le dépassement de texte*/
@@ -16,7 +16,7 @@
 .vHeaderModule									{display:inline-block; min-width:75px; margin-block:3px; padding:3px; border:1px solid transparent; text-align:center;}/*min-width: largeurs uniformes*/
 .vHeaderModule img[src*='svg']					{width:24px; height:24px;}/*flat icons*/
 .vHeaderModule img[src*='png']					{width:28px; height:28px;}/*old icons*/
-.vHeaderModule label							{display:block; margin-top:4px;}
+.vHeaderModule span								{display:block; margin-top:4px;}
 .vHeaderModuleCurrent, .vHeaderModule:hover		{background:var(--headerMenuBackground); transition:all 0.4s; color:var(--color_select); border:1px solid var(--headerMenuBorder); border-radius:10px;}
 .vHeaderModuleCurrent img[src*='svg']			{filter:var(--icon_blue);}
 #headerBar>div:is(#menuContextMainDiv,#headerBarRightMobile)	{display:none;}/*surcharge "#headerBar>div"*/
@@ -31,8 +31,8 @@
 	#menuContextMain>div						{padding-block:15px;}
 	#menuContextMain>div:not(:last-child)		{border-right:none; border-bottom:solid 2px var(--headerMenuBorder); padding-bottom:20px; margin-bottom:10px;}
 	#menuContextMain hr							{display: none;}
-	.vHeaderModule								{display:inline-block; width:49%; padding:5px; text-align:left;}/*Liste des modules: affichés dans "#menuMobileMain"*/
-	.vHeaderModule label						{display:inline-block; margin-left:10px;}/*toujours affiché : cf. $moduleLabelDisplay*/
+	.vHeaderModule								{display:inline-block; width:49%; margin:0px; padding:8px; text-align:left;}/*Liste des modules: affichés dans "#menuMobileMain"*/
+	.vHeaderModule span							{display:inline-block; margin-top:0px; margin-left:5px;}/*toujours affiché : cf. $moduleLabelDisplay*/
 	.vHeaderModuleCurrent						{width:100%; margin-block:15px; text-align:center; border-inline:0px; border-block:1px solid var(--headerMenuBorder); border-radius:0px;}/*Module courant sur toute la largeur*/
 	#headerUserLabel, #headerBarRight .vHeaderModule	{display:none!important;}/*Masque le labelk de l'user + La liste des modules: affichés dans "#menuMobileMain"*/
 }
@@ -208,19 +208,19 @@
 			</div>
 		</div>
 
-		<!--MENU RIGHT : MODULES DISPONIBLES-->
+		<!--HEADERBAR RIGHT : MODULES DISPONIBLES-->
 		<div id="headerBarRight">
 			<!--MODULES DE L'ESPACE-->
 			<?php
 			foreach(Ctrl::$curSpace->moduleList() as $tmpMod){
-				if($tmpMod["moduleName"]==static::moduleName)	{$curModClass='vHeaderModuleCurrent';  $curModLabel='<label>'.$tmpMod["label"].'</label>';}	//Module courant
+				if($tmpMod["moduleName"]==static::moduleName)	{$curModClass='vHeaderModuleCurrent';  $curModLabel='<span>'.$tmpMod["label"].'</span>';}	//Module courant
 				else											{$curModClass=null;}																		//Autres modules
 				$modCurIcon='app/img/'.$tmpMod["moduleName"].'/'.(!empty(Ctrl::$agora->moduleIconFlat)?'icon.svg':'icon.png');								//Icone svg / Grande png (old)
 			?>
 				<a href="<?= $tmpMod['url'] ?>">
 					<div class="vHeaderModule <?= $curModClass ?>" <?= Txt::tooltip($tmpMod["description"]) ?> >
 						<img src="<?= $modCurIcon ?>">
-						<label><?= $tmpMod["label"] ?></label>
+						<span><?= $tmpMod["label"] ?></span>
 					</div>
 				</a>
 			<?php } ?>
@@ -228,7 +228,7 @@
 			<!--MENU MESSENGER-->
 			<?php if(Ctrl::$curUser->messengerEnabled()){ ?>
 				<div onclick="messengerDisplay('all')" class="vHeaderModule" id="headerModuleMessenger" <?= Txt::tooltip("MESSENGER_MODULE_DESCRIPTION") ?> >
-					<img src="app/img/<?= (!empty(Ctrl::$agora->moduleIconFlat)?'chat.svg':'chat.png') ?>"><label><?= Txt::trad("MESSENGER_MODULE_NAME") ?></label>
+					<img src="app/img/<?= (!empty(Ctrl::$agora->moduleIconFlat)?'chat.svg':'chat.png') ?>"><span><?= Txt::trad("MESSENGER_MODULE_NAME") ?></span>
 				</div>
 			<?php } ?>
 		</div>

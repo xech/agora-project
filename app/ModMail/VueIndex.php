@@ -154,7 +154,7 @@ ready(function(){
 				<div id="mailOptions">
 					<div>
 						<!--OPTIONS DE BASE DES EMAILS-->
-						<?= MdlObject::menuSendMail() ?>
+						<?= MdlObject::mailOptions() ?>
 					</div>
 					<div>
 						<!--AJOUTER UNE VISIO-->

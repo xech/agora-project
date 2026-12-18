@@ -276,10 +276,10 @@ trait MdlObjectMenu
 	 ********************************************************************************************************/
 	private static function getSort()
 	{
-		$prefSuffix=(Ctrl::$curContainer)  ?  Ctrl::$curContainer->typeId  :  static::objectType;	//Suffixe de préférence (ex: "sort_fileFolder-55")
-		$objectsSort=Ctrl::getPref("sort",$prefSuffix);												//Préférence de tri
-		if(empty($objectsSort) || !in_array($objectsSort,static::$sortFields))						//Aucune préférence OU Tri disponible :
-			{$objectsSort=static::$sortFields[0];}													//Récupère le 1er tri disponible
+		$keyObj=(Ctrl::$curContainer)  ?  Ctrl::$curContainer->typeId  :  static::objectType;	//Suffixe de préférence (ex: "sort_fileFolder-55")
+		$objectsSort=Ctrl::getPref("sort",$keyObj);												//Préférence de tri
+		if(empty($objectsSort) || !in_array($objectsSort,static::$sortFields))					//Aucune préférence OU Tri disponible :
+			{$objectsSort=static::$sortFields[0];}												//Récupère le 1er tri disponible
 		return $objectsSort;
 	}
 
@@ -313,8 +313,8 @@ trait MdlObjectMenu
 	public static function getDisplayMode()
 	{
 		if(static::$displayMode===null){
-			$prefSuffix=(Ctrl::$curContainer)  ?  Ctrl::$curContainer->typeId  :  static::objectType;										//Suffixe de préférence (ex: "displayMode_fileFolder-55")
-			static::$displayMode=static::isMobileDisplayBlock()  ?  "block"  :  Ctrl::getPref("displayMode",$prefSuffix);					//Affichage "block" sur mobile  ||  Préférence d'affichage
+			$keyObj=(Ctrl::$curContainer)  ?  Ctrl::$curContainer->typeId  :  static::objectType;											//Suffixe de préférence de l'objet (ex: "displayMode_fileFolder-55")
+			static::$displayMode=static::isMobileDisplayBlock()  ?  "block"  :  Ctrl::getPref("displayMode",$keyObj);						//Affichage "block" sur mobile  ||  Préférence d'affichage
 			if(empty(static::$displayMode)){																								//Aucune préférence -> Affichage par défaut :
 				$folderDisplayMode=(Ctrl::$agora->folderDisplayMode && in_array(Ctrl::$agora->folderDisplayMode,static::$displayModes));	//Affichage des dossiers du paramétrage général || 1er Affichage disponible
 				static::$displayMode=($folderDisplayMode==true)  ?  Ctrl::$agora->folderDisplayMode  :  static::$displayModes[0];
@@ -400,8 +400,9 @@ trait MdlObjectMenu
 	/********************************************************************************************************
 	 * VUE : AFFICHE LES OPTIONS DE BASE POUR L'ENVOI D'EMAIL (cf. "Tool::sendMail()") 
 	 ********************************************************************************************************/
-	public static function menuSendMail()
+	public static function mailOptions()
 	{
-		return Ctrl::getVue(Req::commonPath."VueObjMenuSendMail.php");
+		$vDatas["mailOptions"]=Txt::txt2tab(Ctrl::getPref("mailOptions"));//Récupère les préférences des mails
+		return Ctrl::getVue(Req::commonPath."VueMailOptions.php", $vDatas);
 	}
 }

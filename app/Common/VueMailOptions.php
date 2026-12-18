@@ -23,31 +23,24 @@ ready(function(){
 
 
 <!--"Masquer les destinataires"-->
-<div <?= Txt::tooltip("MAIL_hideRecipientsTooltip") ?> >
-	<img src="app/img/dependent.svg"><input type="checkbox" name="mailOptions[]" value="hideRecipients" id="hideRecipients">
-	<label for="hideRecipients"><?= Txt::trad("MAIL_hideRecipients") ?></label>
+<div>
+	<img src="app/img/dependent.svg"><input type="checkbox" name="mailOptions[]" value="hideRecipients" id="hideRecipients" <?= in_array("hideRecipients",$mailOptions)?'checked="checked"':null ?> >
+	<label for="hideRecipients" <?= Txt::tooltip("MAIL_hideRecipientsTooltip") ?> ><?= Txt::trad("MAIL_hideRecipients") ?></label>
 </div>
 
 <!--"Ne pas signer le message"-->
-<div <?= Txt::tooltip("MAIL_noFooterTooltip") ?> >
-	<img src="app/img/dependent.svg"><input type="checkbox" name="mailOptions[]" value="noFooter" id="noFooter">
-	<label for="noFooter"><?= Txt::trad("MAIL_noFooter") ?></label>
+<div>
+	<img src="app/img/dependent.svg"><input type="checkbox" name="mailOptions[]" value="noFooter" id="noFooter" <?= in_array("noFooter",$mailOptions)?'checked="checked"':null ?> >
+	<label for="noFooter" <?= Txt::tooltip("MAIL_noFooterTooltip") ?> ><?= Txt::trad("MAIL_noFooter") ?></label>
 </div>
 
-
+<!--Options "Mettre mon email en réponse"-->
 <?php if(!empty(Ctrl::$curUser->mail)){ ?>
-	<!--Options "Mettre mon email en réponse"  &&  "Accusé de reception"-->
-	<div <?= Txt::tooltip("MAIL_addReplyToTooltip") ?> >
-		<img src="app/img/dependent.svg"><input type="checkbox" name="mailOptions[]" value="addReplyTo" id="addReplyTo">
-		<label for="addReplyTo"><?= Txt::trad("MAIL_addReplyTo") ?></label>
-	</div>
-	<!--Options "Mettre mon email en réponse"  &&  "Accusé de reception"-->
-	<div <?= Txt::tooltip("MAIL_receptionNotifTooltip") ?> >
-		<img src="app/img/dependent.svg"><input type="checkbox" name="mailOptions[]" value="receptionNotif" id="receptionNotif">
-		<label for="receptionNotif"><?= Txt::trad("MAIL_receptionNotif") ?></label>
+	<div>
+		<img src="app/img/dependent.svg"><input type="checkbox" name="mailOptions[]" value="addReplyTo" id="addReplyTo" <?= in_array("addReplyTo",$mailOptions)?'checked="checked"':null ?>>
+		<label for="addReplyTo" <?= Txt::tooltip("MAIL_addReplyToTooltip") ?> ><?= Txt::trad("MAIL_addReplyTo") ?></label>
 	</div>
 <?php } ?>
-
 
 <!--Option "Ajouter des adresses email"-->
 <div id="specificMails" class="link" <?= Txt::tooltip("MAIL_specificMailsTooltip") ?> >

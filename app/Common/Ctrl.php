@@ -309,22 +309,22 @@ abstract class Ctrl
 	}
 
 	/********************************************************************************************************
-	 * RÉCUPÈRE UNE PRÉFÉRENCE EN GET/POST OU BDD  (mode d'affichage, tri des résultats, etc)
+	 * RÉCUPÈRE + ENREGISTRE UNE PRÉFÉRENCE EN PARAMETRE GET/POST :  "displayMode", "sort", etc.
 	 ********************************************************************************************************/
-	public static function getPref($keyParam, $suffix=null)
+	public static function getPref($keyParam, $keyObj=null, $recordEmpty=false)
 	{
-		$keyBdd=(!empty($suffix))  ?  $keyParam."_".$suffix  :  $keyParam;	//Ajoute le suffixe d'un objet ou d'un type d'objet
-		if(Req::isParam($keyParam)){										//Valeur passé en GET/POST : enregistre/update en DB et SESSION
-			$value=Req::param($keyParam);									//Récup la valeur
+		$keyPref=(!empty($keyObj))  ?  $keyParam.'_'.$keyObj  :  $keyParam;	//Clé de la préférence enregistrée : Ajoute si besoin le typeId d'un objet
+		if(Req::isParam($keyParam) || $recordEmpty==true){					//Préférence en GET/POST  OU  Enregistre même si la valeur est null (cf "sendMail()")
+			$value=Req::param($keyParam);									//Récupère la valeur passé en GET/POST
 			if(is_array($value))  {$value=Txt::tab2txt($value);}			//Formate un array en txt
-			$_SESSION["pref"][$keyBdd]=$value;								//Enregistre/update en session
-			if(self::$curUser->isUser()){									//Delete/Insert en DB
-				Db::query("DELETE FROM ap_userPreference WHERE _idUser=".self::$curUser->_id." AND keyVal=".Db::format($keyBdd));
-				Db::query("INSERT INTO ap_userPreference SET   _idUser=".self::$curUser->_id.", keyVal=".Db::format($keyBdd).", `value`=".Db::format($value));
+			$_SESSION["pref"][$keyPref]=$value;								//Enregistre en SESSION
+			if(self::$curUser->isUser()){									//Enregistre en DB (delete si besoin l'ancienne pref)
+				Db::query("DELETE FROM ap_userPreference WHERE _idUser=".self::$curUser->_id." AND keyVal=".Db::format($keyPref));
+				Db::query("INSERT INTO ap_userPreference SET   _idUser=".self::$curUser->_id.", keyVal=".Db::format($keyPref).", `value`=".Db::format($value));
 			}
 		}
-		//Renvoie la pref en session
-		if(isset($_SESSION["pref"][$keyBdd]))  {return $_SESSION["pref"][$keyBdd];}
+		//Renvoie la préférence enregistrée en session
+		if(isset($_SESSION["pref"][$keyPref]))  {return $_SESSION["pref"][$keyPref];}
 	}
 
 	/********************************************************************************************************
