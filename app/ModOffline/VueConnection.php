@@ -75,7 +75,7 @@ ready(function(){
 	.miscContainer							{width:auto;}
 	.miscContainer							{margin-bottom:30px; padding:30px;}/*surcharge*/
 	#publicSpaceTab, #publicSpaceTab>div	{display:block; width:100%!important; text-align:left!important;}
-	.publicSpaceOption						{margin-left:40px; margin-top:10px;}
+	.publicSpaceOption						{padding-left:40px; margin-top:10px;}
 	.connectOptions, .connectOptions>div	{display:block;}
 	.connectOptions>div						{font-size:0.9rem;}
 }

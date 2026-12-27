@@ -8,13 +8,13 @@
 
 
 /********************************************************************************************************
- * AUTOLOADER DE CLASSE DE CONTROLEUR
+ * AUTOLOADER DE CLASSES
  ********************************************************************************************************/
 function agoraAutoloader($className)
 {
 	if(is_file(Req::commonPath.$className.".php"))	{require_once Req::commonPath.$className.".php";}
 	elseif(is_file(Req::modClassPath($className)))	{require_once Req::modClassPath($className);}
-	else											{throw new Exception("Page introuvable (".$className.")");}
+	else											{throw new Exception("Class ".$className." unreachable");}
 }
 spl_autoload_register("agoraAutoloader");
 
@@ -38,37 +38,38 @@ class Req
 	 ********************************************************************************************************/
 	public function __construct()
 	{
-		////	Filtre et enregistre les parametres $_GET / $_POST
+		////	FILTRE ET ENREGISTRE LES PARAMETRES $_GET / $_POST
 		self::$_paramsGP=self::paramsFilter(array_merge($_GET, $_POST));
 
-		////	Filtre les parametres FILES
+		////	FILTRE LES PARAMETRES FILES
 		if(!empty($_FILES)){
 			foreach($_FILES as $tmpKey=>$tmpFile){
 				$_FILES[$tmpKey]["name"]=Txt::clean($tmpFile["name"]);
 			}
 		}
 
-		////	Tps d'execution  &&  Class du ctrl courant  &&  Class de l'action courante
+		////	TPS D'EXECUTION  +  CLASS DU CTRL COURANT  +  CLASS DE L'ACTION COURANTE
 		define("TPS_EXEC_BEGIN",microtime(true));
 		self::$curCtrl=(self::isParam("ctrl")) ? 		self::param("ctrl")		: "offline";
 		self::$curAction=(self::isParam("action")) ?	self::param("action")	: "default";
 		$curClass="Ctrl".ucfirst(self::$curCtrl);
 		$curMethod="action".ucfirst(self::$curAction);
 
-		////	Lance l'action demandée
+		////	LANCE L'ACTION DEMANDÉE
 		try{
-			$pathParams=self::commonPath."Params.php";																		//Fichier de Params : PATH_DATAS & CO
-			if(is_file($pathParams))	{require_once $pathParams;}															//Include le fichier (ou Exception)
-			else						{throw new Exception("Params file error");  exit;}
-			$pathConfig=PATH_DATAS."config.inc.php";																		//Fichier de config
-			if(is_file($pathConfig))	{require_once $pathConfig;}															//Include le fichier (ou Exception)
-			else						{throw new Exception("Config file error");  exit;}
-			if(method_exists(self::class,'isInstalling')==false || self::isInstalling()==false)  {$curClass::initCtrl();}	//Controleur principal
-			if(method_exists($curClass,$curMethod))	{$curClass::$curMethod();}												//Controleur demandé (ou Exception)
-			else									{throw new Exception("Page introuvable");  exit;}
+			$pathParams=self::commonPath."Params.php";													//Fichier de Params : PATH_DATAS & CO
+			if(is_file($pathParams))	{require_once $pathParams;}										//Include le parametrage
+			else						{throw new Exception("Params file error");  exit;}				//Ou Exception
+			$pathConfig=PATH_DATAS."config.inc.php";													//Fichier de config (DB & Co)
+			if(is_file($pathConfig))	{require_once $pathConfig;}										//Include la config
+			else						{throw new Exception("Config file error");  exit;}				//Ou Exception
+			if(self::isInstalling()==false)  {$curClass::initCtrl();}									//Lance le controleur principal
+			if(method_exists($curClass,$curMethod))	{$curClass::$curMethod();}							//Lance le controleur spécifique
+			else									{throw new Exception("Page introuvable");  exit;}	//Ou Exception
 		}
-		catch(Exception $except){																							//Lance une exception
-			$this->displayExeption($except);
+		////	AFFICHE UNE ERREUR / EXCEPTION
+		catch(Exception $except){																							
+			Ctrl::errorPage($except->getMessage());
 		}
 	}
 
@@ -114,40 +115,40 @@ class Req
 
 	/********************************************************************************************************
 	 * FILTRE LES VALEURS PASSEES EN PARAMETRES GET / POST  (FONCTION RECURSIVE POUR LES TABLEAUX)
-	 * Test XSS / code inject :  ?description=<svg/onload=alert(1)>  ||  ?notify[]=HELX");alert(1);//`
+	 * Test XSS :   ?description=<svg/onload=alert(1)>   ?notify[]=HELX");alert(1);//`
 	 ********************************************************************************************************/
 	private static function paramsFilter($val, $key=null)
 	{
-		if(is_array($val)){																									////	Filtre un tableau de valeurs de manière récursive
+		if(is_array($val)){																									////	FILTRE RÉCURSIVEMENT UN TABLEAU DE VALEURS 
 			foreach($val as $subKey=>$subVal){																				//Parcourt le tableau de valeurs
 				$val[$subKey]=self::paramsFilter($subVal, $subKey);															//Filtre la valeur
 			}
 		}
 		elseif(is_string($val) && $key!==null){
-			if(preg_match("/^(objUrl|visioUrl|logoUrl|selfHostUrl)$/i",$key)){												////	Filtre une URL
+			if(preg_match("/^(objUrl|visioUrl|logoUrl|selfHostUrl)$/i",$key)){												////	FILTRE DES URLS
 				$UrlPattern='%^(?:(?:https?|ftp)://)?[a-zA-Z0-9\-._~:/?#\[\]@!$&\'()*+,;=\%]+$%';							//Pattern d'une URL absolue OU relative (FILTER_VALIDATE_URL: pas avec les URL relatives)
 				$val=preg_match($UrlPattern,$val)  ?  filter_var($val, FILTER_SANITIZE_URL)  :  "";							//Filtre l'URL
 			}
-			elseif(preg_match("/^(description|editorDraft|message)$/i",$key)){												////	Filtre de l'editeur TinyMce et Liens de visios du messenger
-				require_once('app/misc/htmlpurifier/HTMLPurifier.auto.php');												//Charge la librairie HTMLPurifier	
-				$config=HTMLPurifier_Config::createDefault();																//Config par défaut  (note : les attributs qui commencent par "data-" sont supprimés)
+			elseif(preg_match("/^(description|editorDraft|message)$/i",$key)){												////	FILTRE DE L'EDITEUR TINYMCE
+				require_once('app/misc/htmlpurifier/HTMLPurifier.auto.php');												//Charge la librairie HTMLPurifier
+				$config=HTMLPurifier_Config::createDefault();																//Config par défaut  (note : les attributs "data-" sont ignorés)
 				$config->set('Core.Encoding', 'UTF-8');																		//Encodage UTF-8 (conserve les caractères spéciaux)
 				$config->set('Attr.EnableID', true);																		//Autorise les attributs id
 				$config->set('HTML.SafeIframe', true);																		//Autorise les videos Iframes
 				$config->set('HTML.SafeEmbed', true);																		//Autorise les videos Embed
 				$config->set('URI.AllowedSchemes', ['http'=>true, 'https'=>true, 'mailto'=>true]);							//Schemes d'URL autorisés
 				$config->set('URI.SafeIframeRegexp', '%^https://(www\.youtube(-nocookie)?\.com/embed/|player\.vimeo\.com/video/|www\.dailymotion\.com/embed/video/|player\.twitch\.tv/\?|clips\.twitch\.tv/embed\?)%');//Regex des vidéos externes
-				$config->set('Attr.AllowedFrameTargets', '_blank');															//Autorise les <a target="_blank">
+				$config->set('Attr.AllowedFrameTargets', '_blank');															//Autorise les tags <a target="_blank">
 				$def=$config->getHTMLDefinition(true);																		//Balises spécifiques :
-				$def->addElement('video','Block','Flow','Common',['controls'=>'Enum#controls','width'=>'Length','height'=>'Length']);//Autorise les <video> et ses attributs
-				$def->addElement('source','Inline','Empty','Common',['src'=>'URI','type'=>'Text']);							//Autorise les <source> et ses attributs (cf <video>)
+				$def->addElement('video','Block','Flow','Common',['controls'=>'Enum#controls','width'=>'Length','height'=>'Length']);//Autorise les tags <video> et ses attributs
+				$def->addElement('source','Inline','Empty','Common',['src'=>'URI','type'=>'Text']);							//Autorise les tags <source> et ses attributs (cf <video>)
 				$purifier=new HTMLPurifier($config);																		//Crée un $purifier
 				$val=$purifier->purify($val);																				//Filtre le code html
 				$caracAcc =['’','à','â','ä','é','è','ê','ë','î','ï','ô','ö','ù','û','ü','ç','œ','À','Â','Ä','É','È','Ê','Ë','Î','Ï','Ô','Ö','Ù','Û','Ü','Ç','Œ','Æ','æ','«','»',"\xc2\xa0"];//HTMLPurifier change les espaces en "\xc2\xa0" (espace en UTF8/hexadécimale)
 				$caracHtml=['&rsquo;','&agrave;','&acirc;','&auml;','&eacute;','&egrave;','&ecirc;','&euml;','&icirc;','&iuml;','&ocirc;','&ouml;','&ugrave;','&ucirc;','&uuml;','&ccedil;','&oelig;','&Agrave;','&Acirc;','&Auml;','&Eacute;','&Egrave;','&Ecirc;','&Euml;','&Icirc;','&Iuml;','&Ocirc;','&Ouml;','&Ugrave;','&Ucirc;','&Uuml;','&Ccedil;','&OElig;','&AElig;','&aelig;','&laquo;','&raquo;','&nbsp;'];
-				$val=str_replace($caracAcc, $caracHtml, $val);																//Convertit les caractères en HTML (pas de htmlentities car converti aussi les balises HTML)
+				$val=str_replace($caracAcc, $caracHtml, $val);																//Convertit les caractères en HTML (pas htmlentities car convertit aussi les balises HTML)
 			}
-			else{																											////	Filtre principal
+			else{																											////	FILTRE PRINCIPAL
 				$val=strip_tags($val,'<br>');																				//Supprime les tags html (sauf <br> des notifs)
 				$val=htmlspecialchars($val, ENT_COMPAT | ENT_HTML5, 'UTF-8', false);										//Convertit  & " < >  en entité HTML ('false' pour pas convertir les entités HTML existantes)
 				$val=str_replace('&lt;br&gt;','<br>',$val);																	//Retranscrit les <br>
@@ -234,27 +235,10 @@ class Req
 		return self::$_isMobileApp;
 	}
 
-	/********************************************************************************************************
-	 * AFFICHE UNE ERREUR D'EXECUTION
-	 ********************************************************************************************************/
-    private function displayExeption(Exception $except)
-	{
-		////	Install en Auto-hébergement
-		if(preg_match("/dbInstall/i",$except->getMessage()) && self::isInstalling()==false && self::isHost()==false)
-			{Ctrl::redir("index.php?ctrl=offline&action=install&disconnect=1");}
-		////	Message et lien "Retour"
-        echo '<div style="text-align:center;padding:100px;">
-				<img src="app/img/important.svg" style="height:50px;float:left;">
-				<h2>'.$except->getMessage().'</h2>
-				<h2><a href="index.php">Retour</a></h2>
-			  </div>';
-		exit;
-    }
-
 
 
 	/********************************************************************************************************
-	 *************************************	SPECIFIC METHODS	*********************************************
+	 *************************************        SPECIFIC      *********************************************
 	 ********************************************************************************************************/
 
 
@@ -280,7 +264,7 @@ class Req
 	 ********************************************************************************************************/
 	public static function isInstalling()
 	{
-		return (self::$curCtrl=="offline" && stristr(self::$curAction,"install"));
+		return (Req::isHost()==false && self::$curCtrl=="offline" && stristr(self::$curAction,"install"));
 	}
 
 	/********************************************************************************************************

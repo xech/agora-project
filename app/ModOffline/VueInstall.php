@@ -29,8 +29,8 @@ ready(function(){
 		if(await confirmAlt("<?= Txt::trad("INSTALL_confirmInstall") ?>")){
 			submitLoading();																			//Img "loading"
 			$.ajax({url:"index.php", data:$(this).serialize(), method:"POST"}).done(function(result){	//Submit Ajax
-				if(/InstallError/i.test(result))  {notify(result);}										//Install Error
-				else if(/InstallOk/i.test(result)){														//Install Ok
+				if(/error/i.test(result))  {notify(result);}											//Install Error
+				else if(/installOk/i.test(result)){														//Install Ok
 					notify("<?= Txt::trad("INSTALL_installOk") ?>");									//Notify
 					window.top.confirmCloseForm=false;													//Reinit confirmCloseForm
 					setTimeout(function(){ redir("index.php?ctrl=offline&disconnect=1"); },3000);		//Redir en page d'accueil

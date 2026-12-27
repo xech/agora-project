@@ -104,7 +104,7 @@ class CtrlDashboard extends Ctrl
 		//Init
 		$curObj=Ctrl::getCurObj();
 		$curObj->editControl();
-		if(MdlDashboardNews::addRight()==false)  {self::noAccessExit();}
+		if(MdlDashboardNews::addRight()==false)  {self::errorPage();}
 		////	Valide le formulaire
 		if(Tool::formControl()){
 			//Enregistre & recharge l'objet
@@ -125,7 +125,7 @@ class CtrlDashboard extends Ctrl
 	{
 		//Init
 		$curObj=Ctrl::getCurObj();
-		if($curObj->isNew() && MdlDashboardPoll::addRight()==false)	{self::noAccessExit();}
+		if($curObj->isNew() && MdlDashboardPoll::addRight()==false)	{self::errorPage();}
 		else														{$curObj->editControl();}
 		$pollIsVoted=($curObj->votesNbTotal()>0);
 		////	Valide le formulaire

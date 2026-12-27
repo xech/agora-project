@@ -143,41 +143,42 @@ class CtrlOffline extends Ctrl
 	 ********************************************************************************************************/
 	public static function actionInstall()
 	{
-		////	Init
+		////	INIT
 		static::$isMainPage=true;
 		$dbFile="app/misc/db.sql";
 		session_start();//cf. $_SESSION["formToken"]
 
-		////	CONTROLES :  Version PHP  &&  Install déjà réalisée  &&  Accès à "db.sql"
+		////	CONTROLES :  VERSION PHP  +  ACCÈS À DB.SQL  +  DB DEJA INSTALLÉE
 		Req::verifPhpVersion();
-		if(defined("db_host") && defined("db_login") && defined("db_password") && defined("db_name") && DbInstall::dbControl(db_host,db_login,db_password,db_name)=="errorDbExist")
-			{self::noAccessExit("INSTALL_errorDbExist");}
-		elseif(is_file($dbFile)==false)
-			{self::noAccessExit("INSTALL_errorDbNoSqlFile");}
+		if(is_file($dbFile)==false)
+			{self::errorPage("INSTALL_errorDbNoFile");}
+		elseif(defined("db_host") && defined("db_login") && defined("db_password") && defined("db_name") && DbInstall::dbControl(db_host,db_login,db_password,db_name)=="errorDbExist")
+			{self::errorPage("INSTALL_errorDbExist");}
 
 		////	VALIDE LE FORMULAIRE
 		if(Tool::formControl()){
+			////	FILTRE LES PARAMÈTRES DE CONNEXION A LA DB (sauf password, filtré par PDO)
+			$db_host     = preg_replace('/[^a-zA-Z0-9_.:-]/', '', Req::param("db_host"));
+			$db_login    = preg_replace('/[^a-zA-Z0-9_.-]/',  '', Req::param("db_login"));
+			$db_password = $_POST["db_password"];
+			$db_name     = preg_replace('/[^a-zA-Z0-9_-]/',   '', Req::param("db_name"));
+
 			////	CONTROLES LES PARAMS D'ACCES A LA BDD
-			$dbControl=DbInstall::dbControl(Req::param("db_host"),Req::param("db_login"), Req::param("db_password"), Req::param("db_name"));
+			$dbControl=DbInstall::dbControl($db_host, $db_login, $db_password, $db_name);
 			if(preg_match("/error/i",$dbControl)){
-				echo "InstallError : ".Txt::trad("INSTALL_".$dbControl);
+				echo "Error - ".Txt::trad("INSTALL_".$dbControl);//Cf retour Ajax et notifs via "Error"
 				return false;
 			}
 			////	CONTROLE OK : INSTALL
-			else{
+			elseif($dbControl=="dbAvailable"){
 				////	CHMOD DE "PATH_DATAS" & MODIF DU FICHIER DE CONFIG
 				File::setChmod(PATH_DATAS);
 				$spaceDiskLimit=File::getBytesSize(Req::param("spaceDiskLimit")."go");
-				$paramsEdit=["db_host"=>Req::param("db_host"), "db_login"=>Req::param("db_login"), "db_password"=>Req::param("db_password"), "db_name"=>Req::param("db_name"), "limite_nb_users"=>"100000", "limite_espace_disque"=>$spaceDiskLimit];
+				$paramsEdit=["db_host"=>$db_host, "db_login"=>$db_login, "db_password"=>$db_password, "db_name"=>$db_name, "limite_nb_users"=>"100000", "limite_espace_disque"=>$spaceDiskLimit];
 				File::updateConfigFile($paramsEdit);
 
-				////	CREE LA BASE DE DONNEES DU NOUVEL ESPACE  &&  PUIS ON S'Y CONNECTE !
-				if($dbControl=="dbAbsent"){
-					$objPDO=new PDO("mysql:host=".Req::param("db_host"),Req::param("db_login"),Req::param("db_password"));
-					$objPDO->query("CREATE DATABASE `".Req::param("db_name")."` DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_unicode_ci");
-				}
-				//Se connecte au sgbd && Importe la Bdd
-				$objPDO=new PDO("mysql:host=".Req::param("db_host").";dbname=".Req::param("db_name").";charset=utf8;", Req::param("db_login"), Req::param("db_password"));
+				////	CONNEXION A LA BASE DE DONNEES
+				$objPDO=new PDO("mysql:host=".$db_host.";dbname=".$db_name.";charset=utf8;", $db_login, $db_password);
 				$handle=fopen($dbFile,"r");
 				foreach(explode(";",fread($handle,filesize($dbFile))) as $tmpQuery){
 					if(strlen($tmpQuery)>5)  {$objPDO->query($tmpQuery);}
@@ -198,7 +199,7 @@ class CtrlOffline extends Ctrl
 				];
 				DbInstall::initParams($objPDO, $installParams);
 				////	Return OK
-				echo "InstallOk";
+				echo "installOk";
 				return false;
 			}
 		}

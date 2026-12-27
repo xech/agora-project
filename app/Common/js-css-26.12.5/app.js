@@ -393,7 +393,7 @@ function notify(curMessage, notifType)
 ready(function(){
 	confirmParamsDefault={
 		animation:"zoom",							//Animation en entrée/sortie
-		boxWidth: isMobile() ? "390px" : "500px",	//Width de la box
+		boxWidth: isMobile() ? "360px" : "500px",	//Width de la box
 		closeIcon:true,								//Icone "close"
 		useBootstrap:false,							//Pas de dépendence à bootstrap
 	}

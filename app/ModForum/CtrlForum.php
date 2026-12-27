@@ -90,7 +90,7 @@ class CtrlForum extends Ctrl
 	{
 		//Init
 		$curObj=Ctrl::getCurObj();
-		if($curObj->isNew() && MdlForumSubject::addRight()==false)	{self::noAccessExit();}
+		if($curObj->isNew() && MdlForumSubject::addRight()==false)	{self::errorPage();}
 		else														{$curObj->editControl();}
 		////	Valide le formulaire
 		if(Tool::formControl())

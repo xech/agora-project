@@ -185,7 +185,7 @@ class CtrlFile extends Ctrl
 		$folderPath=$curObj->containerObj()->folderPath("real");
 		////	CONTROLES D'ACCÈS AU DOSSIER
 		if(is_dir($folderPath) && !is_writable($folderPath) && !preg_match('#^/tmp/#i',$folderPath))
-			{Ctrl::noAccessExit(Txt::trad("NOTIF_fileOrFolderAccess").' : '.$curObj->containerObj()->name);}
+			{Ctrl::errorPage(Txt::trad("NOTIF_fileOrFolderAccess").' : '.$curObj->containerObj()->name);}
 		////	VALIDE LE FORMULAIRE
 		if(Tool::formControl()){
 			$newFiles=$notifFilesLabel=$notifFiles=[];

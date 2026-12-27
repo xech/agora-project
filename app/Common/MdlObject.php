@@ -343,7 +343,7 @@ class MdlObject
 	 ********************************************************************************************************/
 	public function readControl()
 	{
-		if($this->accessRight()==0 || empty($this->_id))  {Ctrl::noAccessExit();}
+		if($this->accessRight()==0 || empty($this->_id))  {Ctrl::errorPage();}
 	}
 
 	/********************************************************************************************************
@@ -352,7 +352,7 @@ class MdlObject
 	public function editControl()
 	{
 		//// Controle l'accès en écriture
-		if($this->editRight()==false)  {Ctrl::noAccessExit();}
+		if($this->editRight()==false)  {Ctrl::errorPage();}
 		//// Notify si un autre user édite le même objet (cf. "messengerUpdate()")
 		if($this->isNew()==false){
 			$otherUserId=Db::getVal("SELECT _idUser FROM ap_userLivecouter WHERE _idUser!=".Ctrl::$curUser->_id." AND editTypeId=".Db::param("typeId")." AND `date` > ".(time()-30));

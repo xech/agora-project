@@ -422,8 +422,8 @@ class File
 					if($paramValue===true)		{$paramValue='true';}	//booléen sans quotes
 					elseif($paramValue===false)	{$paramValue='false';}	//idem
 					else{
-						if($paramName!="db_password")											//Filtre sauf si c'est un password, car peut contenir tout type de caractères (même un simple/double quote)
-							{$paramValue=preg_replace('/[^a-zA-Z0-9._:-]/', '', $paramValue);}	//Filtre les valeurs du parametre 
+						if($paramName!="db_password")											//Filtre  (peut contenir tout type de caractères)
+							{$paramValue=preg_replace('/[^a-zA-Z0-9_.:-]/', '', $paramValue);}	//Filtre les valeurs du parametre (cf "actionInstall()")
 						$paramValue="'".addslashes($paramValue)."'";							//Delimite par un simple quote pour pas interpréter "$" comme une variable
 					}
 					$paramsEdit[$paramName]=$paramValue;

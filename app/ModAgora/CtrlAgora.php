@@ -20,7 +20,7 @@ class CtrlAgora extends Ctrl
 	public static function actionDefault()
 	{
 		////	Controle d'accès
-		if(Ctrl::$curUser->isGeneralAdmin()==false)  {self::noAccessExit();}
+		if(Ctrl::$curUser->isGeneralAdmin()==false)  {self::errorPage();}
 		////	Valide le formulaire
 		if(Tool::formControl()){
 			////	Update le parametrage
@@ -121,7 +121,7 @@ class CtrlAgora extends Ctrl
 	public static function actionGetBackup()
 	{
 		////	Contole d'accès et Backup la Bdd
-		if(Ctrl::$curUser->isGeneralAdmin()==false)  {self::noAccessExit();}
+		if(Ctrl::$curUser->isGeneralAdmin()==false)  {self::errorPage();}
 		$dumpPath=Db::getDump();
 		////	Sauvegarde de tout
 		if(Req::param("typeBackup")=="all"){

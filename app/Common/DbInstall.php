@@ -13,30 +13,28 @@
 class DbInstall
 {
 	/********************************************************************************************************
-	 * VERIFIE LA CONNEXION À LA DATABASE
+	 * VERIFIE LA CONNEXION À LA DB  :  IDEM objPDO()
 	 ********************************************************************************************************/
 	public static function dbControl($db_host, $db_login, $db_password, $db_name)
 	{
-		//// Instancie PDO
+		////	INSTANCIE PDO
 		try{
-			//// Filtre les paramètres (sauf password, filtré par PDO)
-			$db_host =preg_replace('/[^a-zA-Z0-9._:-]/', '', $db_host);
-			$db_name =preg_replace('/[^a-zA-Z0-9_-]/', '', $db_name);
-			$db_login=preg_replace('/[^a-zA-Z0-9_-]/', '', $db_login);
-			//// Mode d'erreur = exceptions  &&  Désactive l'émulation des requêtes préparées pour empêcher les requêtes empilées
+			////	CRÉÉ UNE CONNEXION PDO  (Erreurs via PDOException  +  Désactive l'émulation des requêtes préparées)
 			$pdoOptions=[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES=>false];
-			//// Créé une connexion PDO  ||  Aucune DB spécifiée : dbInstall
 			$objPDO=new PDO("mysql:host=".$db_host.";dbname=".$db_name.";charset=utf8mb4;", $db_login, $db_password, $pdoOptions);
-			//// Vérif si l'appli est déjà installée sur la db
-			$result=$objPDO->query("SHOW TABLES FROM `".$db_name."` WHERE `Tables_in_".$db_name."` LIKE 'gt_%' OR `Tables_in_".$db_name."` LIKE 'ap_%'");
-			if(count($result->fetchAll(PDO::FETCH_COLUMN,0))>0)  {return "errorDbExist";}						//Db et tables déjà créées
+			////	VÉRIF L'EXISTANCE DE LA TABLE PRINCIPALE
+			$query=$objPDO->query('SELECT * FROM ap_agora');
+			if(!empty($query->fetch(PDO::FETCH_ASSOC)))  {return "errorDbExist";}
 		}
-		//// Erreur de connexion à la bdd
-		catch(PDOException $exception){
-			if(preg_match("/(unknown|inconnue)/i",$exception->getMessage()))	{return "dbAbsent";}			//Bdd à créer
-			else																{return "errorDbConnection";}	//Pas de connexion à la Bdd
+		////	ERREUR DE PDO
+		////	2002 : DB server inaccessible  ||  1045/1698 : login/password erroné  ||  1049 : DB absente  ||  1146 : table 'ap_agora' absente  ||  1044 : user sans accès à la DB
+		catch(PDOException $except){
+			$errCode=$except->errorInfo[1] ?? $except->getCode();									//Récupère le code d'erreur MySQL via errorInfo  (getCode() en secours mais moins fiable)
+			if(in_array($errCode,[2002,1045,1698,1044]))	{return "errorDbConnection";}			//Erreur de connexion ou d'authentification à la DB
+			elseif($errCode==1049)							{return "errorDbAbsent";}				//DB absente
+			elseif($errCode!=1146)							{return "PDO ERROR CODE ".$errCode;}	//Autre code erreur, sauf 1146 car vérifie si la DB est déjà installée (cf query "ap_agora" ci-dessus)
 		}
-		//// Pas d'erreur : Db disponible
+		////	DB DISPONIBLE
 		return "dbAvailable";
 	}
 

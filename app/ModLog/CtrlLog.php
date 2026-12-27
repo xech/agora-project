@@ -20,7 +20,7 @@ class CtrlLog extends Ctrl
 	 ********************************************************************************************************/
 	public static function actionDefault()
 	{
-		if(Ctrl::$curUser->isSpaceAdmin()==false)  {self::noAccessExit();}
+		if(Ctrl::$curUser->isSpaceAdmin()==false)  {self::errorPage();}
 		$vDatas["logList"]=self::logList();
 		static::displayPage("VueIndex.php",$vDatas);
 	}
@@ -68,7 +68,7 @@ class CtrlLog extends Ctrl
 	 ********************************************************************************************************/
 	public static function actionLogsDownload()
 	{
-		if(Ctrl::$curUser->isSpaceAdmin()==false)  {self::noAccessExit();}
+		if(Ctrl::$curUser->isSpaceAdmin()==false)  {self::errorPage();}
 		$csv=null;																							//Init le csv
 		foreach(static::$logFields as $fieldName)	{$csv.='"'.Txt::trad("LOG_".$fieldName).'";';}			//Entete : champs des logs
 		$csv.="\n";																							//Retour à la ligne

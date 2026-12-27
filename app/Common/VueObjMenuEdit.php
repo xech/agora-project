@@ -136,12 +136,11 @@ function accessRightStyle()
 
 /*****    RESPONSIVE SMALL*/
 @media screen and (max-width:499px){
-	#objMenuTabs											{font-size:0.9rem;}
+	#objMenuTabs, .objMenuMain								{font-size:0.95rem;}
 	.objMenuMain											{padding-inline:10px;}	/*détail des options*/
 	.vSpaceTable											{border:0px;}			/*tableau des droits d'accès*/
 	.vSpaceTable>div>div									{padding:8px 4px;}		/*cellules du tableau des droits d'accès*/
-	.vSpaceHeader .vAffectBox								{font-size:0.9rem;} 	/*entête des droits d'accès*/
-	.vSpaceHeader .vAffectLabel								{padding-left:5px;}		/*Nom de l'espace*/
+	.vSpaceHeader .vAffectLabel								{padding-left:0px;}		/*Nom de l'espace*/
 	.vAffectBox												{width:50px;}			/*colonne des checkboxes des droits d'accès*/
 	.objMenuTab img, .vSpaceTable img, .vAffectLabel img	{display:none;}
 }

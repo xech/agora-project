@@ -80,7 +80,7 @@ abstract class Ctrl
 			////	Controle d'accès au module demandé
 			if(self::$curSpace->moduleEnabled(Req::$curCtrl)==false){													//Pas accès au module :
 				if(static::$isMainPage==true)	{self::redir("index.php?ctrl=".key(self::$curSpace->moduleList()));}	//- redir vers le 1er module de l'espace
-				else							{self::noAccessExit();}													//- message d'erreur + fin de script
+				else							{self::errorPage();}													//- message d'erreur + fin de script
 			}
 
 			////	Affichage des utilisateurs de l'espace courant / tous les users  +  Affichage administrateur activé/désactivé
@@ -99,7 +99,7 @@ abstract class Ctrl
 			if(!empty($curObj) && $curObj->isNew()==false){
 				if($curObj->readRight()==false){																				//Pas accès à l'objet :
 					if(static::$isMainPage==true)	{self::redir("index.php?ctrl=".Req::$curCtrl."&notify=inaccessibleElem");}	//- redir en page principale du module + notif
-					else							{self::noAccessExit();}														//- message d'erreur + fin de script
+					else							{self::errorPage();}														//- message d'erreur + fin de script
 				}
 				elseif($curObj::isContainer())		{self::$curContainer=$curObj;}												//Charge le conteneur courant : dossier, agenda, etc
 				elseif($curObj::isInContainer())	{self::$curContainer=$curObj->containerObj();}								//Charge le conteneur de l'objet courant : fichier, task, etc
@@ -537,13 +537,11 @@ abstract class Ctrl
 	/********************************************************************************************************
 	 * AFFICHE UN MESSAGE D'ERREUR  +  FIN DE SCRIPT
 	 ********************************************************************************************************/
-	public static function noAccessExit($keyTrad="inaccessibleElem")
+	public static function errorPage($keyTrad="inaccessibleElem")
 	{
-		////	Message et lien "Retour"
-        echo '<div style="text-align:center;padding:100px;">
-				<img src="app/img/important.svg" style="height:50px;float:left;">
-				<h2>'.Txt::trad($keyTrad).'</h2>
-				<h2><a href="index.php">Retour</a></h2>
+        echo '<div style="text-align:center;padding:100px;font-family:Arial,sans-serif;">
+				<h2>'.Txt::trad($keyTrad).' &nbsp;<img src="app/img/important.svg" style="height:28px;"></h2>
+				<h3><a href="index.php">Retour / Back</a></h3>
 			  </div>';
 		exit;
 	}

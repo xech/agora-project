@@ -3,7 +3,7 @@
 CHANGELOG - HISTORIQUE DES VERSIONS 
 -----------------------------------
 
-VERSION 26.12.4
+VERSION 26.12.5
 ---------------
 Agenda : Nouvel affichage des adresses d'événements sur Google Map / OpenStreetMap
 Agenda : Amélioration du menu d'édition des événements
@@ -12,6 +12,7 @@ Utilisateurs : Amélioration du menu d'édition des Groupes
 Optimisation de l'édition des catégories (catégorie d'événement, thème du forum, statut de tâche)
 Optimisation des superpositions et resize des lightbox
 Optimisation de l'affichage des infobulles
+Optimisation des exceptions du Requêteur principal et de la gestion de l'instance PDO
 Mise à jour des librairies de cartographie Google Map / OpenStreetMap
 Correction de l'affichage de sondage sur MySql avec l'option "sql_mode=only_full_group_by"
 Correction des événements "Toute la journée" et récurrents dans l'export ou la syncro d'agenda au format iCal
@@ -22,7 +23,8 @@ Saving in preferences of email sending options
 Users: Improved group editing menu
 Optimized category editing (event categories, forum topics, task statuses)
 Optimized lightbox overlays and resizing
-Optimizing the display of tooltips
+Optimized display of tooltips
+Optimized exceptions in the main Query Builder and management of the PDO instance
 Updated Google Maps / OpenStreetMap mapping libraries
 Fixed display of polls in MySQL when the "sql_mode=only_full_group_by" option is enabled
 Fixed "All day" and repeated events in calendar export or calendar sync to iCal format.

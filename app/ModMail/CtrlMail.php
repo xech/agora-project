@@ -21,7 +21,7 @@ class CtrlMail extends Ctrl
 	public static function actionDefault()
 	{
 		////	Controle d'accès && Supprime les mails de plus d'un an
-		if(Ctrl::$curUser->isGuest())  {Ctrl::noAccessExit();}
+		if(Ctrl::$curUser->isGuest())  {Ctrl::errorPage();}
 		////	Envoi un mail
 		if(Tool::formControl() && Req::isParam("title","description") && (Req::isParam("personList") || Req::isParam("groupList"))){
 			////	Destinataires : users/contacts (personList)

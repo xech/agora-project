@@ -20,7 +20,7 @@ class CtrlSpace extends Ctrl
 	public static function actionDefault()
 	{
 		//	Controle d'accès && Affiche la vue
-		if(Ctrl::$curUser->isGeneralAdmin()==false)  {self::noAccessExit();}
+		if(Ctrl::$curUser->isGeneralAdmin()==false)  {self::errorPage();}
 		$vDatas["spaceList"]=Db::getObjTab("space", "SELECT * FROM ap_space ".MdlSpace::sqlSort());
 		static::displayPage("VueIndex.php",$vDatas);
 	}

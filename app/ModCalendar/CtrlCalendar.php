@@ -231,7 +231,7 @@ class CtrlCalendar extends Ctrl
 	{
 		//Init
 		$curObj=Ctrl::getCurObj();
-		if($curObj->isNew() && MdlCalendar::addRight()==false)	{self::noAccessExit();}
+		if($curObj->isNew() && MdlCalendar::addRight()==false)	{self::errorPage();}
 		else													{$curObj->editControl();}
 		////	Valide le formulaire
 		if(Tool::formControl()){
@@ -423,7 +423,7 @@ class CtrlCalendar extends Ctrl
 	{
 		////	Init
 		$calendar=Ctrl::getCurObj();
-		if($calendar->editContentRight()==false)  {Ctrl::noAccessExit();}
+		if($calendar->editContentRight()==false)  {Ctrl::errorPage();}
 		$vDatas=[];
 		////	VALIDE LE FORMULAIRE (sélection du fichier ou des evts à importer)
 		if(Tool::formControl()){
