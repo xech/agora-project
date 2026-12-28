@@ -142,7 +142,7 @@ abstract class Ctrl
 				$tokenCookie=$cookieValue[1];
 				$tokenList=Db::getCol("SELECT userAuthToken FROM ap_userAuthToken WHERE _idUser=".$_idUser);	//Récupère la liste des tokens de l'user (un token pour chaque browser/mobile)
 				foreach($tokenList as $tokenHashed){															//Parcourt chaque token pour le comparer à celui du cookie
-					if(password_verify($tokenCookie,$tokenHashed) || $tokenHashed===$tokenCookie){				//Comparaison direct du token brut pour rétro-compat (temporaire)
+					if(password_verify($tokenCookie,$tokenHashed)){												//Vérification du token de connexion
 						$tmpUser=Db::getLine("SELECT * FROM ap_user WHERE _id=".$_idUser);
 						$authUser=self::getObj("user",$tmpUser);
 						self::$userAuthentified=true;

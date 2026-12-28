@@ -16,18 +16,22 @@ Optimisation des exceptions du Requêteur principal et de la gestion de l'instan
 Mise à jour des librairies de cartographie Google Map / OpenStreetMap
 Correction de l'affichage de sondage sur MySql avec l'option "sql_mode=only_full_group_by"
 Correction des événements "Toute la journée" et récurrents dans l'export ou la syncro d'agenda au format iCal
+correction des contrôles d'installation de la DB et redirection vers le formulaire Ad'hoc
+Correction des contrôles et comparaisons brutes des $tokenCookie
 -----
-Calendar: New display for event addresses via Google Maps / OpenStreetMap
-Calendar: Improved event editing menu
-Saving in preferences of email sending options
-Users: Improved group editing menu
-Optimized category editing (event categories, forum topics, task statuses)
-Optimized lightbox overlays and resizing
-Optimized display of tooltips
-Optimized exceptions in the main Query Builder and management of the PDO instance
-Updated Google Maps / OpenStreetMap mapping libraries
-Fixed display of polls in MySQL when the "sql_mode=only_full_group_by" option is enabled
-Fixed "All day" and repeated events in calendar export or calendar sync to iCal format.
+Calendar: New display of event addresses on Google Maps / OpenStreetMap
+Calendar: Improvement of the event editing menu
+Saving of email sending options in preferences
+Users: Improvement of the Group editing menu
+Optimization of category editing (event category, forum topic, task status)
+Optimization of lightbox overlays and resizing
+Optimization of tooltip display
+Optimization of Main Query Builder exceptions and PDO instance management
+Update of Google Maps / OpenStreetMap mapping libraries
+Fix for poll display on MySQL with the "sql_mode=only_full_group_by" option
+Fix for "All day" and recurring events in iCal calendar export or sync
+Fix for database installation checks and redirection to the Ad'hoc form
+Fix for the check of $tokenCookie values compared as raw strings
 
 
 VERSION 26.11.3

@@ -27,21 +27,19 @@ class Db
 				////	CRÉÉ UNE CONNEXION PDO 
 				$pdoOptions=[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES=>false];//Erreurs via PDOException  +  Désactive l'émulation des requêtes préparées
 				self::$_objPDO=new PDO("mysql:host=".db_host.";dbname=".db_name.";charset=utf8mb4;", db_login, db_password, $pdoOptions);
-				////	VERIF LA CONNEXION PDO
-				if(!is_object(self::$_objPDO))  {throw new PDOException("dbInstall");}
 				////	TABLE PRINCIPALE ABSENTE : RENVOIE L'EXCEPTION AVEC CODE 1146 POUR L'INSTALL (cf ci-dessous)
 				if(Req::isHost()==false)  {$apAgora=self::$_objPDO->query('SELECT * FROM ap_agora');}
 			}
 			////	ERREUR DE PDO
-			////	2002 : DB server inaccessible  ||  1045/1698 : login/password erroné  ||  1049 : DB absente  ||  1146 : table 'ap_agora' absente  ||  1044 : user sans accès à la DB
+			////	codes erreur :  1045/1698 = login/password erroné  ||  1049 = DB absente  ||  1146 = table 'ap_agora' absente
 			catch(PDOException $except){
-				$errCode	=$except->errorInfo[1] ?? $except->getCode();														//Récupère le code d'erreur MySQL via errorInfo  (getCode() en secours mais moins fiable)
-				$errMessage	=$except->errorInfo[2] ?? $except->getMessage();													//Filtre le message d'erreur (Stack trace & Co)
-				$isInstallError=(in_array($errCode,[2002,1045,1698,1049,1146,1044]) || preg_match("/dbInstall/i",$errMessage));	//DB inaccessible ou non paramétrée
-				if(Req::isInstalling()==false && $isInstallError==true){														//Erreur d'accès à la DB : 
-					Ctrl::redir("index.php?ctrl=offline&action=install&disconnect=1");											//- Redir vers l'install
-				}else{																											//Erreur SQL & Co :
-					throw new Exception($errMessage);																			//- Renvoie le message d'erreur au requeteur principal
+				$errCode	=$except->errorInfo[1] ?? $except->getCode();												//Récupère le code d'erreur MySQL via errorInfo  (getCode() en secours mais moins fiable)
+				$errMessage	=$except->errorInfo[2] ?? $except->getMessage();											//Filtre le message d'erreur (Stack trace & Co)
+				$isInstallError=(in_array($errCode,[1045,1698,1049,1146]) || preg_match("/dbInstall/i",$errMessage));	//DB non paramétrée ou inaccessible
+				if(Req::isInstalling()==false && $isInstallError==true){												//Erreur d'accès à la DB : 
+					Ctrl::redir("index.php?ctrl=offline&action=install&disconnect=1");									//- Redir vers l'install
+				}else{																									//Erreur SQL & Co :
+					throw new Exception($errMessage);																	//- Renvoie le message d'erreur au requeteur principal
 				}
 			}
 		}

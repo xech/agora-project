@@ -27,7 +27,7 @@ class DbInstall
 			if(!empty($query->fetch(PDO::FETCH_ASSOC)))  {return "errorDbExist";}
 		}
 		////	ERREUR DE PDO
-		////	2002 : DB server inaccessible  ||  1045/1698 : login/password erroné  ||  1049 : DB absente  ||  1146 : table 'ap_agora' absente  ||  1044 : user sans accès à la DB
+		////	codes erreur :  2002 = DB server inaccessible  ||  1045/1698 = login/password erroné  ||  1044 = user sans accès à la DB  ||  1049 = DB absente  ||  1146 = table 'ap_agora' absente
 		catch(PDOException $except){
 			$errCode=$except->errorInfo[1] ?? $except->getCode();									//Récupère le code d'erreur MySQL via errorInfo  (getCode() en secours mais moins fiable)
 			if(in_array($errCode,[2002,1045,1698,1044]))	{return "errorDbConnection";}			//Erreur de connexion ou d'authentification à la DB

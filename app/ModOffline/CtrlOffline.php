@@ -157,7 +157,7 @@ class CtrlOffline extends Ctrl
 
 		////	VALIDE LE FORMULAIRE
 		if(Tool::formControl()){
-			////	FILTRE LES PARAMÈTRES DE CONNEXION A LA DB (sauf password, filtré par PDO)
+			////	FILTRE LES PARAMÈTRES DE CONNEXION A LA DB  (sauf db_password qui doit être filtré par PDO)
 			$db_host     = preg_replace('/[^a-zA-Z0-9_.:-]/', '', Req::param("db_host"));
 			$db_login    = preg_replace('/[^a-zA-Z0-9_.-]/',  '', Req::param("db_login"));
 			$db_password = $_POST["db_password"];

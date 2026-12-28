@@ -490,7 +490,7 @@ class Trad extends Txt
 			"INSTALL_errorDbNoFile"=>"Le fichier d'installation ''/app/misc/db.sql'' est absent ou inaccessible.",
 			"INSTALL_PhpOldVersion"=>"Agora-Project --CURRENT_VERSION-- necessite une version plus recente de PHP",
 			"INSTALL_confirmInstall"=>"Confirmer l'installation ?",
-			"INSTALL_installOk"=>"Votre espace est maintenant prêt. Redirection en cours...",
+			"INSTALL_installOk"=>"Votre espace est maintenant prêt ! <br> Redirection en cours ...",
 			// Premiers enregistrements en DB
 			"INSTALL_agoraDescription"=>"Espace de partage et de travail collaboratif",
 			"INSTALL_dataDashboardNews"=>  '<h3>Bienvenue sur votre espace de partage &nbsp; <img src="app/img/logo.png"></h3>
